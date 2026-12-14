@@ -219,23 +219,26 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                 targetState = vm.index,
                 transitionSpec = { if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else (slideInHorizontally(tween(280)) { it / 6 } + fadeIn(tween(280))) togetherWith fadeOut(tween(140)) },
                 modifier = Modifier.weight(1f), label = "question",
-            ) { _ ->
+            ) { shownIndex ->
+                // Render the question this content slot belongs to (old and new slide independently).
+                val shown = quiz.questions.getOrNull(shownIndex) ?: q
+                val live = shownIndex == vm.index
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp)) {
                     ContentColumn {
                         if (quiz.groundedInMaterial) { Badge(stringResource(R.string.quiz_grounded), RecallColors.SoftGreen, RecallColors.GreenText); Spacer(Modifier.height(10.dp)) }
-                        Text(q.prompt, style = MaterialTheme.typography.headlineSmall, color = RecallColors.Text)
+                        Text(shown.prompt, style = MaterialTheme.typography.headlineSmall, color = RecallColors.Text)
                         Spacer(Modifier.height(20.dp))
-                        if (q.type == QuestionType.MULTIPLE_CHOICE) {
+                        if (shown.type == QuestionType.MULTIPLE_CHOICE) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                q.options.forEachIndexed { i, opt ->
-                                    OptionRow(i, opt, vm.selected == i, revealed && !exam, i == q.correctIndex, enabled = vm.phase == Phase.ANSWERING) { vm.selected = i }
+                                shown.options.forEachIndexed { i, opt ->
+                                    OptionRow(i, opt, live && vm.selected == i, live && revealed && !exam, i == shown.correctIndex, enabled = live && vm.phase == Phase.ANSWERING) { vm.selected = i }
                                 }
                             }
                         } else {
-                            RecallTextField(vm.text, { if (vm.phase == Phase.ANSWERING) vm.text = it }, stringResource(R.string.quiz_answer_hint), singleLine = false, maxLength = 500)
+                            RecallTextField(if (live) vm.text else "", { if (live && vm.phase == Phase.ANSWERING) vm.text = it }, stringResource(R.string.quiz_answer_hint), singleLine = false, maxLength = 500)
                         }
 
-                        AnimatedVisibility(revealed, enter = if (reduced) fadeIn(tween(0)) else fadeIn() + slideInVertically { it / 4 }) {
+                        AnimatedVisibility(live && revealed, enter = if (reduced) fadeIn(tween(0)) else fadeIn() + slideInVertically { it / 4 }) {
                             Column(Modifier.padding(top = 18.dp)) { FeedbackPanel(vm, onReport = { reporting = true }) }
                         }
                     }

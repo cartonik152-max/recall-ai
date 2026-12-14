@@ -65,9 +65,11 @@ jobs:
           RECALL_API_BASE_URL: ${{ vars.RECALL_API_BASE_URL }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Lint (report only)
-        continue-on-error: true
-        run: ./gradlew --no-daemon :app:lintDebug
+      - name: Lint
+        run: |
+          ./gradlew --no-daemon :app:lintDebug && ok=1 || ok=0
+          cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt 2>/dev/null || true
+          [ "$ok" = 1 ]
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
