@@ -88,7 +88,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     val c = LocalContainer.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by c.settings.settings.collectAsStateWithLifecycle()
+    val appSettings by c.settings.settings.collectAsStateWithLifecycle()
     val voiceState by vm.voice.state.collectAsStateWithLifecycle()
     var call by remember { mutableStateOf(CallState.CONNECTING) }
     var lowQuality by remember { mutableStateOf(false) }
@@ -134,7 +134,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     /** Teacher reply → on-device TTS (WAV) → 16 kHz PCM → avatar. */
     fun speakThroughAvatar(text: String) {
         val out = File(context.cacheDir, "teacher_reply.wav")
-        vm.voice.synthesizeToFile(text, vm.locale, settings.voiceSpeed, out) { ok ->
+        vm.voice.synthesizeToFile(text, vm.locale, appSettings.voiceSpeed, out) { ok ->
             if (!ok) { vm.voice.setIdle(); return@synthesizeToFile }
             scope.launch {
                 val b64 = withContext(Dispatchers.Default) {
