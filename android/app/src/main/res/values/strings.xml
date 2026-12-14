@@ -343,4 +343,10 @@
     <string name="persona_anna_subject">Maths &amp; science</string>
     <string name="persona_sarah">Ms. Sarah</string>
     <string name="persona_sarah_subject">Languages &amp; humanities</string>
+    <string name="quiz_label_question">Question</string>
+    <string name="quiz_choose_answer">Choose the correct answer</string>
+    <string name="quiz_type_answer">Type your answer</string>
+    <string name="cards_term">Term</string>
+    <string name="cards_definition">Definition</string>
+    <string name="cards_swipe_hint">Swipe right if you know it, left if not yet</string>
 </resources>

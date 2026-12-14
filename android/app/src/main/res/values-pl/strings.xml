@@ -324,4 +324,10 @@
     <string name="persona_anna_subject">Matematyka i przedmioty ścisłe</string>
     <string name="persona_sarah">Pani Sarah</string>
     <string name="persona_sarah_subject">Języki i humanistyka</string>
+    <string name="quiz_label_question">Pytanie</string>
+    <string name="quiz_choose_answer">Wybierz poprawną odpowiedź</string>
+    <string name="quiz_type_answer">Wpisz swoją odpowiedź</string>
+    <string name="cards_term">Pojęcie</string>
+    <string name="cards_definition">Definicja</string>
+    <string name="cards_swipe_hint">Przesuń w prawo, jeśli umiesz, w lewo – jeśli jeszcze nie</string>
 </resources>

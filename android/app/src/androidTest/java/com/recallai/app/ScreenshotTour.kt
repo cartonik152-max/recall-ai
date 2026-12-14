@@ -90,13 +90,11 @@ class ScreenshotTour {
         tapText(PANIC_TOPIC); shot("40_panic_session"); back()
 
         tapText(QUIZ_TITLE); shot("50_quiz_question")
-        tapText("Grawitacja"); shot("51_quiz_selected")
-        tapText(s(R.string.quiz_check)); shot("52_quiz_feedback")
-        tapText(s(R.string.quiz_next))
-        tapText("Niuton (N)")
-        tapText(s(R.string.quiz_check))
+        tapText("Tarcie"); shot("51_quiz_wrong")          // learn mode: one tap answers
+        tapText(s(R.string.action_continue))
         // Results without a full-screen ad covering them.
         container.settings.setDebugPlan("PRO")
+        tapText("Niuton (N)"); shot("52_quiz_correct")
         tapText(s(R.string.quiz_finish))
         Thread.sleep(1500)
         shot("53_quiz_results")
