@@ -3,6 +3,8 @@ package com.recallai.app.ui.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,7 +64,7 @@ fun HomeScreen(nav: NavController) {
     val hour = LocalTime.now().hour
 
     RecallBackground {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(20.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp)) {
             ContentColumn {
                 Row(Modifier.appear(0), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -107,7 +109,7 @@ fun HomeScreen(nav: NavController) {
                     }
                 }
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(18.dp))
                 BoxWithConstraints {
                     val cols = if (maxWidth > 600.dp) 4 else 2
                     val tiles = listOf(
@@ -116,10 +118,10 @@ fun HomeScreen(nav: NavController) {
                         Tile(R.string.feature_teacher, R.string.feature_teacher_desc, RecallIcons.Teacher, RecallColors.SoftGreen, RecallColors.GreenText) { nav.navigate(Routes.teacher()) },
                         Tile(R.string.feature_panic, R.string.feature_panic_desc, RecallIcons.Panic, RecallColors.SoftYellow, RecallColors.YellowText, highlight = true) { nav.navigate(Routes.panic()) },
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         tiles.chunked(cols).forEachIndexed { r, row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                row.forEachIndexed { i, t -> FeatureTile(t, Modifier.weight(1f).appear(3 + r * cols + i).testTag("tile_${t.title}")) }
+                            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                row.forEachIndexed { i, t -> FeatureTile(t, Modifier.weight(1f).fillMaxHeight().appear(3 + r * cols + i).testTag("tile_${t.title}")) }
                             }
                         }
                     }
@@ -135,17 +137,17 @@ private data class Tile(val title: Int, val desc: Int, val icon: ImageVector, va
 @Composable
 private fun FeatureTile(t: Tile, modifier: Modifier) {
     RecallCard(
-        modifier.heightIn(min = 156.dp), color = if (t.highlight) RecallColors.SoftYellow.copy(alpha = 0.55f) else RecallColors.Card,
-        borderColor = if (t.highlight) RecallColors.Yellow else RecallColors.Border, onClick = t.onClick, padding = 16.dp,
+        modifier.heightIn(min = 112.dp), color = if (t.highlight) RecallColors.SoftYellow.copy(alpha = 0.55f) else RecallColors.Card,
+        borderColor = if (t.highlight) RecallColors.Yellow else RecallColors.Border, onClick = t.onClick, padding = 13.dp,
     ) {
         Box(Modifier.fillMaxWidth()) {
             // Small illustrative motif in the corner of each tile.
-            Canvas(Modifier.size(44.dp).align(Alignment.TopEnd)) {
+            Canvas(Modifier.size(34.dp).align(Alignment.TopEnd)) {
                 drawCircle(t.bg.copy(alpha = 0.7f), radius = size.minDimension / 2, center = Offset(size.width * 0.75f, size.height * 0.25f))
             }
-            IconBubble(t.icon, t.bg, t.fg)
+            IconBubble(t.icon, t.bg, t.fg, 36.dp)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
         Text(stringResource(t.title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(2.dp))
         Text(stringResource(t.desc), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
@@ -164,12 +166,12 @@ private fun RecommendationCard(rec: ProgressCalculator.Recommendation, onClick: 
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Spacer(Modifier.height(4.dp))
                 Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
             }
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = RecallColors.SoftYellow, modifier = Modifier.size(32.dp)) }
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = RecallColors.SoftYellow, modifier = Modifier.size(26.dp)) }
         }
     }
 }

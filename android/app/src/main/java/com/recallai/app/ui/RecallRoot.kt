@@ -36,6 +36,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -139,6 +158,7 @@ fun RecallRoot() {
         } else {
             Scaffold(
                 containerColor = RecallColors.Background,
+                contentWindowInsets = WindowInsets(0),
                 bottomBar = { if (showNav) RecallBottomBar(nav, current) },
             ) { padding ->
                 Box(Modifier.padding(bottom = padding.calculateBottomPadding())) { RecallNavHost(nav, start) }
@@ -162,25 +182,37 @@ private fun NavHostController.switchTab(route: String) {
     }
 }
 
+/** Compact floating nav bar: a raised pill with a sliding highlight under the active tab. */
 @Composable
 private fun RecallBottomBar(nav: NavHostController, current: String?) {
-    NavigationBar(containerColor = RecallColors.Card, tonalElevation = 0.dp) {
-        TABS.forEach { tab ->
-            NavigationBarItem(
-                modifier = Modifier.testTag("nav_${tab.route}"),
-                selected = current == tab.route,
-                onClick = { nav.switchTab(tab.route) },
-                icon = {
-                    val selected = current == tab.route
-                    val scale by animateFloatAsState(if (selected && !LocalRecallPrefs.current.reducedMotion) 1.12f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "navIcon")
-                    Icon(tab.icon, null, Modifier.size(24.dp).scale(scale))
-                },
-                label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = RecallColors.GreenText, selectedTextColor = RecallColors.GreenText,
-                    indicatorColor = RecallColors.SoftGreen, unselectedIconColor = RecallColors.TextSecondary, unselectedTextColor = RecallColors.TextSecondary,
-                ),
-            )
+    val reduced = LocalRecallPrefs.current.reducedMotion
+    val shape = RoundedCornerShape(24.dp)
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = 420.dp).fillMaxWidth()
+                .shadow(14.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                .clip(shape).background(RecallColors.Card).border(1.dp, RecallColors.Border, shape)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TABS.forEach { tab ->
+                val selected = current == tab.route
+                val bg by animateColorAsState(if (selected) RecallColors.SoftGreen else Color.Transparent, tween(if (reduced) 0 else 200), label = "navBg")
+                val fg by animateColorAsState(if (selected) RecallColors.GreenText else RecallColors.TextSecondary, tween(if (reduced) 0 else 200), label = "navFg")
+                val scale by animateFloatAsState(if (selected && !reduced) 1.1f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "navIcon")
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(bg)
+                        .testTag("nav_${tab.route}")
+                        .clickable(role = Role.Tab) { nav.switchTab(tab.route) }
+                        .semantics { this.selected = selected }
+                        .padding(vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(tab.icon, null, Modifier.size(22.dp).scale(scale), tint = fg)
+                    Spacer(Modifier.height(2.dp))
+                    Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
+                }
+            }
         }
     }
 }

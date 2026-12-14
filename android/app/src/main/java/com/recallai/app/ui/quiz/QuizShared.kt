@@ -47,6 +47,8 @@ import com.recallai.app.ui.components.RecallTextField
 import com.recallai.app.ui.components.Tone
 import com.recallai.app.ui.components.rememberHaptics
 import com.recallai.app.ui.components.popOnChange
+import com.recallai.app.ui.components.Tactile
+import com.recallai.app.ui.components.darken
 import com.recallai.app.ui.components.shakeOnChange
 import com.recallai.app.ui.theme.RecallColors
 import com.recallai.app.ui.theme.RecallIcons
@@ -66,26 +68,25 @@ fun OptionRow(index: Int, text: String, selected: Boolean, reveal: Boolean, isCo
         selected -> Triple(RecallColors.SoftYellow, RecallColors.Yellow, RecallColors.Text)
         else -> Triple(RecallColors.Card, RecallColors.Border, RecallColors.Text)
     }
-    val shape = RoundedCornerShape(18.dp)
     val bgA by animateColorAsState(bg, tween(220), label = "optBg")
-    val borderA by animateColorAsState(border, tween(220), label = "optBorder")
+    val borderA by animateColorAsState(if (border == RecallColors.Border) RecallColors.BorderDark else border, tween(220), label = "optBorder")
     val revealKey = if (reveal) (if (isCorrect) "ok" else if (selected) "bad" else null) else null
-    Row(
+    Tactile(
         Modifier.fillMaxWidth()
             .then(if (revealKey == "bad") Modifier.shakeOnChange(revealKey) else Modifier.popOnChange(revealKey))
-            .heightIn(min = 58.dp).clip(shape).background(bgA).border(if (selected || (reveal && isCorrect)) 1.5.dp else 1.dp, borderA, shape)
-            .semantics { this.selected = selected }
-            .clickable(enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .heightIn(min = 52.dp).semantics { this.selected = selected },
+        RoundedCornerShape(14.dp), face = bgA, lip = darken(borderA, 0.1f), border = borderA, depth = 3.dp,
+        enabled = enabled, onClick = { haptics(false); onClick() }, role = Role.RadioButton, contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(if (selected || (reveal && isCorrect)) border.copy(alpha = 0.25f) else RecallColors.Secondary), contentAlignment = Alignment.Center) {
-            if (reveal && isCorrect) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
-            else if (reveal && selected) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
-            else Text(('A' + index).toString(), style = MaterialTheme.typography.labelMedium, color = RecallColors.TextSecondary)
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(26.dp).clip(CircleShape).background(if (selected || (reveal && isCorrect)) border.copy(alpha = 0.25f) else RecallColors.Secondary), contentAlignment = Alignment.Center) {
+                if (reveal && isCorrect) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(16.dp))
+                else if (reveal && selected) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(16.dp))
+                else Text(('A' + index).toString(), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = fg, modifier = Modifier.weight(1f))
         }
-        Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = fg, modifier = Modifier.weight(1f))
     }
 }
 

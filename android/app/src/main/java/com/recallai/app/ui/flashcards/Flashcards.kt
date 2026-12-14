@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
+import com.recallai.app.ui.components.Tactile
+import com.recallai.app.ui.components.darken
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -277,6 +279,18 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                 ProgressBar(if (vm.totalInSession == 0) 0f else done.toFloat() / vm.totalInSession, height = 6.dp)
                 Spacer(Modifier.height(20.dp))
                 val reduced = LocalRecallPrefs.current.reducedMotion
+                Box(Modifier.weight(1f).fillMaxWidth().wrapContentHeight(Alignment.CenterVertically).height(270.dp)) {
+                // Stacked-deck look: the next cards peek out behind the current one.
+                val behind = (session.remaining - 1).coerceIn(0, 2)
+                for (k in behind downTo 1) {
+                    Box(
+                        Modifier.fillMaxWidth().height(250.dp).align(Alignment.TopCenter)
+                            .graphicsLayer { translationY = k * 9.dp.toPx(); scaleX = 1f - k * 0.05f }
+                            .shadow(3.dp, RoundedCornerShape(20.dp), ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                            .clip(RoundedCornerShape(20.dp)).background(if (k == 1) RecallColors.Card else RecallColors.Secondary)
+                            .border(1.dp, RecallColors.Border, RoundedCornerShape(20.dp)),
+                    )
+                }
                 AnimatedContent(
                     targetState = card,
                     contentKey = { it.id + "-" + it.srs.totalReviews },
@@ -284,7 +298,7 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                         if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                         else (scaleIn(tween(260), initialScale = 0.92f) + fadeIn(tween(260))) togetherWith fadeOut(tween(120))
                     },
-                    modifier = Modifier.weight(1f).fillMaxWidth().wrapContentHeight(Alignment.CenterVertically).height(250.dp),
+                    modifier = Modifier.fillMaxWidth().height(250.dp).align(Alignment.TopCenter),
                     label = "card",
                 ) { shown ->
                     SwipeCard(
@@ -293,6 +307,7 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                         onFlip = { vm.flipped = !vm.flipped; haptics(false) },
                         onSwiped = { known -> haptics(!known); vm.answer(known) },
                     )
+                }
                 }
                 Text(stringResource(R.string.cards_swipe_hint), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(18.dp))
@@ -310,11 +325,10 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
 @Composable
 private fun RoundAnswer(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, bg: Color, fg: Color, border: Color, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(58.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
-                .border(1.5.dp, border, androidx.compose.foundation.shape.CircleShape)
-                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
-            contentAlignment = Alignment.Center,
+        Tactile(
+            Modifier.size(62.dp), androidx.compose.foundation.shape.CircleShape, face = bg,
+            lip = darken(border, 0.12f), border = if (bg == RecallColors.Card) border else null, depth = 4.dp,
+            onClick = onClick, onClickLabel = label,
         ) { Icon(icon, label, tint = fg, modifier = Modifier.size(24.dp)) }
         Spacer(Modifier.height(6.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)

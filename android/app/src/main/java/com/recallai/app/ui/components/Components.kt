@@ -1,6 +1,11 @@
 package com.recallai.app.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -143,34 +148,91 @@ fun RecallCard(
     modifier: Modifier = Modifier,
     color: Color = RecallColors.Card,
     borderColor: Color = RecallColors.Border,
-    padding: Dp = 18.dp,
+    padding: Dp = 14.dp,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
+    if (onClick != null) {
+        // Tappable card: tactile 3D edge that sinks when pressed.
+        Tactile(modifier, shape, face = color, lip = darken(borderColor, 0.12f), border = borderColor, depth = 3.dp,
+            onClick = onClick, onClickLabel = onClickLabel, contentAlignment = Alignment.TopStart) {
+            Column(Modifier.padding(padding), content = content)
+        }
+    } else {
+        // Information card: raised with a soft, warm two-layer shadow.
+        Column(
+            modifier
+                .shadow(2.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                .shadow(10.dp, shape, ambientColor = RecallColors.Shadow.copy(alpha = 0.06f), spotColor = RecallColors.Shadow.copy(alpha = 0.10f))
+                .clip(shape)
+                .background(color)
+                .border(1.dp, borderColor, shape)
+                .padding(padding),
+            content = content,
+        )
+    }
+}
+
+/** Darker shade of a colour, used for the 3D "lip" under tappable elements. */
+fun darken(c: Color, amount: Float = 0.22f): Color = lerp(c, Color(0xFF3A3A2E), amount)
+
+/**
+ * Tactile 3D surface: a coloured face sitting on a darker lip. Pressing sinks the face onto the lip,
+ * like a physical key. Used for every tappable element so "what can I tap" is obvious at a glance.
+ */
+@Composable
+fun Tactile(
+    modifier: Modifier,
+    shape: Shape,
+    face: Color,
+    lip: Color,
+    border: Color? = null,
+    borderWidth: Dp = 1.5.dp,
+    depth: Dp = 4.dp,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)?,
+    onClickLabel: String? = null,
+    role: Role = Role.Button,
+    contentAlignment: Alignment = Alignment.Center,
+    content: @Composable BoxScope.() -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val reduced = LocalRecallPrefs.current.reducedMotion
-    val scale by animateFloatAsState(if (pressed && !reduced && onClick != null) 0.98f else 1f, spring(stiffness = 600f), label = "cardScale")
-    Column(
-        modifier
-            .scale(scale)
-            .shadow(6.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
-            .clip(shape)
-            .background(color)
-            .border(1.dp, borderColor, shape)
-            .then(if (onClick != null) Modifier.clickable(interaction, indication = androidx.compose.material3.ripple(), onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
-            .padding(padding),
-        content = content,
-    )
+    val active = enabled && onClick != null
+    val sink by animateDpAsState(if (pressed && active) depth * 0.85f else 0.dp, tween(if (reduced) 0 else 70), label = "sink")
+    Box(modifier, propagateMinConstraints = true) {
+        // Lip (+ a small soft shadow under it)
+        Box(
+            Modifier.matchParentSize().padding(top = depth)
+                .shadow(if (active) 3.dp else 0.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                .clip(shape).background(lip),
+        )
+        // Face
+        Box(
+            Modifier
+                .padding(bottom = depth)
+                .offset { IntOffset(0, sink.roundToPx()) }
+                .clip(shape)
+                .background(face)
+                .then(if (border != null) Modifier.border(borderWidth, border, shape) else Modifier)
+                .then(
+                    if (onClick != null) Modifier.clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
+                    else Modifier,
+                ),
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+    }
 }
 
-/** Bottom action area: full width on phones, centred and capped at 720 dp on tablets. */
+/** Bottom action area: compact, centred, capped at 380 dp. */
 fun Modifier.bottomBar(): Modifier = this
     .fillMaxWidth()
     .wrapContentWidth(Alignment.CenterHorizontally)
-    .widthIn(max = 720.dp)
+    .widthIn(max = 380.dp)
     .fillMaxWidth()
     .navigationBarsPadding()
 
@@ -196,27 +258,20 @@ fun PrimaryButton(
     contentColor: Color = Color.White,
 ) {
     val haptics = rememberHaptics()
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val reduced = LocalRecallPrefs.current.reducedMotion
-    val scale by animateFloatAsState(if (pressed && !reduced) 0.97f else 1f, spring(stiffness = 700f), label = "btnScale")
     val active = enabled && !loading
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .scale(scale)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (active) color else color.copy(alpha = 0.4f))
-            .clickable(interaction, androidx.compose.material3.ripple(color = Color.White), enabled = active, role = Role.Button) { haptics(false); onClick() }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
+    val face = if (active) color else lerp(color, RecallColors.Background, 0.55f)
+    Tactile(
+        modifier.fillMaxWidth().heightIn(min = 52.dp), RoundedCornerShape(16.dp),
+        face = face, lip = if (active) darken(color) else lerp(darken(color), RecallColors.Background, 0.6f),
+        depth = 4.dp, enabled = active, onClick = { haptics(false); onClick() },
     ) {
-        if (loading) {
-            CircularProgressIndicator(Modifier.size(22.dp), color = contentColor, strokeWidth = 2.5.dp)
-        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            if (icon != null) { Icon(icon, null, tint = contentColor, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-            Text(text, style = MaterialTheme.typography.labelLarge, color = contentColor, textAlign = TextAlign.Center)
+        Box(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = contentColor, strokeWidth = 2.5.dp)
+            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                if (icon != null) { Icon(icon, null, tint = contentColor, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
+                Text(text, style = MaterialTheme.typography.labelLarge, color = contentColor, textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -224,19 +279,13 @@ fun PrimaryButton(
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
     val haptics = rememberHaptics()
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(RecallColors.Card)
-            .border(1.5.dp, if (enabled) RecallColors.Border else RecallColors.Border.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
-            .clickable(enabled = enabled, role = Role.Button) { haptics(false); onClick() }
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
+    Tactile(
+        modifier.fillMaxWidth().heightIn(min = 49.dp), RoundedCornerShape(16.dp),
+        face = RecallColors.Card, lip = RecallColors.BorderDark, border = RecallColors.Border,
+        depth = 3.dp, enabled = enabled, onClick = { haptics(false); onClick() },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) { Icon(icon, null, tint = RecallColors.GreenText, modifier = Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)) }
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (icon != null) { Icon(icon, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
             Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) RecallColors.Text else RecallColors.TextSecondary)
         }
     }
@@ -244,9 +293,12 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 
 @Composable
 fun RoundIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = RecallColors.Text, background: Color = RecallColors.Card) {
-    IconButton(onClick = onClick, modifier = modifier.size(48.dp).clip(CircleShape).background(background).border(1.dp, RecallColors.Border, CircleShape)) {
-        Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(22.dp))
-    }
+    Tactile(
+        modifier.size(44.dp), CircleShape, face = background,
+        lip = if (background == RecallColors.Card) RecallColors.BorderDark else darken(background),
+        border = if (background == RecallColors.Card) RecallColors.Border else null, depth = 3.dp,
+        onClick = onClick, onClickLabel = contentDescription,
+    ) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(20.dp)) }
 }
 
 /* ------------------------------------------------------------------ headers */
@@ -254,7 +306,7 @@ fun RoundIconButton(icon: ImageVector, contentDescription: String, onClick: () -
 @Composable
 fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
     Row(
-        modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -279,27 +331,22 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, badge: String? = null) {
     val haptics = rememberHaptics()
-    val shape = RoundedCornerShape(14.dp)
-    val bg by animateColorAsState(if (selected) RecallColors.SoftGreen else RecallColors.Card, tween(180), label = "chipBg")
-    val border by animateColorAsState(if (selected) RecallColors.DeepGreen else RecallColors.Border, tween(180), label = "chipBorder")
-    Row(
-        modifier
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .background(bg)
-            .border(if (selected) 1.5.dp else 1.dp, border, shape)
-            .clickable(role = Role.RadioButton) { haptics(false); onClick() }
-            .semantics { stateDescription = if (selected) "selected" else "not selected" }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val face by animateColorAsState(if (selected) RecallColors.SoftGreen else RecallColors.Card, tween(160), label = "chipFace")
+    val border by animateColorAsState(if (selected) RecallColors.DeepGreen else RecallColors.Border, tween(160), label = "chipBorder")
+    val lip by animateColorAsState(if (selected) darken(RecallColors.DeepGreen, 0.1f) else RecallColors.BorderDark, tween(160), label = "chipLip")
+    Tactile(
+        modifier.heightIn(min = 40.dp).semantics { stateDescription = if (selected) "selected" else "not selected" },
+        RoundedCornerShape(12.dp), face = face, lip = lip, border = border, depth = 3.dp,
+        onClick = { haptics(false); onClick() }, role = Role.RadioButton,
     ) {
-        if (icon != null) { Icon(icon, null, Modifier.size(18.dp), tint = if (selected) RecallColors.GreenText else RecallColors.TextSecondary); Spacer(Modifier.width(6.dp)) }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) RecallColors.GreenText else RecallColors.Text)
-        if (badge != null) { Spacer(Modifier.width(6.dp)); Badge(badge) }
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { Icon(icon, null, Modifier.size(16.dp), tint = if (selected) RecallColors.GreenText else RecallColors.TextSecondary); Spacer(Modifier.width(6.dp)) }
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) RecallColors.GreenText else RecallColors.Text)
+            if (badge != null) { Spacer(Modifier.width(6.dp)); Badge(badge) }
+        }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> ChoiceRow(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -406,8 +453,13 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = R
     val f by animateFloatAsState(fraction.coerceIn(0f, 1f), if (reduced) tween(0) else tween(500), label = "bar")
     Canvas(modifier.fillMaxWidth().height(height)) {
         val r = CornerRadius(size.height / 2, size.height / 2)
-        drawRoundRect(track, cornerRadius = r)
-        if (f > 0f) drawRoundRect(color, size = Size(size.width * f, size.height), cornerRadius = r)
+        // Inset track: slightly darker at the top edge, like a groove.
+        drawRoundRect(Brush.verticalGradient(listOf(darken(track, 0.08f), track)), cornerRadius = r)
+        if (f > 0f) {
+            val w = (size.width * f).coerceAtLeast(size.height)
+            // Raised fill: lighter on top for a rounded, 3D pill.
+            drawRoundRect(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.25f), color, darken(color, 0.1f))), size = Size(w, size.height), cornerRadius = r)
+        }
     }
 }
 
@@ -481,8 +533,15 @@ fun BarChart(values: List<Float>, labels: List<String>, modifier: Modifier = Mod
 /* ------------------------------------------------------------------ misc */
 
 @Composable
-fun IconBubble(icon: ImageVector, bg: Color, fg: Color, size: Dp = 44.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(14.dp)).background(bg), contentAlignment = Alignment.Center) {
+fun IconBubble(icon: ImageVector, bg: Color, fg: Color, size: Dp = 40.dp) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        Modifier.size(size)
+            .shadow(2.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(lerp(bg, Color.White, 0.45f), bg))),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(icon, null, tint = fg, modifier = Modifier.size(size * 0.5f))
     }
 }

@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.recallai.app.ui.components.appear
+import com.recallai.app.ui.components.Tactile
+import com.recallai.app.ui.components.darken
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -337,20 +339,19 @@ private fun AnswerTile(text: String, selected: Boolean, reveal: Boolean, isCorre
         selected -> 1
         else -> 0
     }
-    val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.Yellow; else -> RecallColors.Border }, tween(200), label = "tileBorder")
+    val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.Yellow; else -> RecallColors.BorderDark }, tween(200), label = "tileBorder")
     val bg by animateColorAsState(when (state) { 2 -> RecallColors.SoftGreen; 3 -> RecallColors.SoftCoral; 1 -> RecallColors.SoftYellow.copy(alpha = 0.6f); else -> RecallColors.Card }, tween(200), label = "tileBg")
-    val shape = RoundedCornerShape(14.dp)
     val motion = when (state) { 3 -> Modifier.shakeOnChange(state); 2 -> Modifier.popOnChange(if (reveal) state else null); else -> Modifier }
-    Row(
-        modifier.then(motion).heightIn(min = 50.dp).clip(shape).background(bg).border(1.5.dp, border, shape)
-            .semantics { this.selected = selected }
-            .clickable(enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Tactile(
+        modifier.then(motion).heightIn(min = 53.dp).semantics { this.selected = selected },
+        RoundedCornerShape(14.dp), face = bg, lip = darken(border, 0.1f), border = border, depth = 3.dp,
+        enabled = enabled, onClick = { haptics(false); onClick() }, role = Role.RadioButton, contentAlignment = Alignment.CenterStart,
     ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
-        if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
-        if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
+            if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
+            if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
