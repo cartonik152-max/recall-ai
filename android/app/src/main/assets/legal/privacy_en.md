@@ -8,7 +8,7 @@ DRAFT FOR LEGAL REVIEW — version 2026-12-14. Must be completed and approved by
 
 ## What is processed, and why
 - Study requests (topic, settings, and text you typed or that was read from your photo/PDF on your phone): to generate quizzes, flashcards, revision notes and teacher replies.
-- Learning memory (names of concepts you find hard, with simple counts): sent with AI Teacher and Panic Mode requests only while "Learning memory" is on. You can switch it off in Settings.
+- Learning memory (names of concepts you find hard, with simple counts): stored on your device and sent with AI Teacher, quiz and Panic Mode requests so they can focus on your weak spots. This is a core part of the service; deleting your data (Settings → Delete all my data) erases it.
 - A random app identifier: to apply fair-use limits and prevent abuse. It is not linked to your identity and is reset when you delete your data.
 - Subscription token from Google Play (paid plans only): to confirm your plan.
 - Voice tutoring uses your phone's own speech services; Recall's server receives only the text.

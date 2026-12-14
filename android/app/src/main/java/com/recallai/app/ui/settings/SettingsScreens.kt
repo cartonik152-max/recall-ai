@@ -91,15 +91,18 @@ fun SettingsScreen(nav: NavController) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 ContentColumn {
                     // Plan
-                    RecallCard(onClick = { nav.navigate(Routes.PAYWALL) }) {
+                    // Plan is the most prominent card in Settings.
+                    RecallCard(onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText)
-                            Spacer(Modifier.width(12.dp))
+                            IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText, 48.dp)
+                            Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_plan), style = MaterialTheme.typography.labelMedium, color = RecallColors.TextSecondary)
-                                Text(stringResource(planName(plan)), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.settings_plan), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.85f))
+                                Text(stringResource(planName(plan)), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                                Text(stringResource(if (plan == Plan.FREE) R.string.home_plan_free_hint else R.string.home_plan_paid_hint), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                             }
-                            Icon(RecallIcons.Chevron, null, tint = RecallColors.TextSecondary)
+                            if (plan == Plan.FREE) Badge(stringResource(R.string.home_upgrade), RecallColors.SoftYellow, RecallColors.YellowText)
+                            else Icon(RecallIcons.Chevron, null, tint = Color.White)
                         }
                     }
                     if (plan != Plan.FREE) {
@@ -112,7 +115,7 @@ fun SettingsScreen(nav: NavController) {
                     SectionLabel(stringResource(R.string.settings_study), Modifier.padding(top = 18.dp))
                     Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(6.dp))
-                    ChoiceRow(listOf("", "en", "pl"), s.language, { stringResource(when (it) { "en" -> R.string.lang_en; "pl" -> R.string.lang_pl; else -> R.string.lang_system }) }, { c.settings.setLanguage(it) })
+                    ChoiceRow(listOf("pl", "en"), s.language, { stringResource(if (it == "en") R.string.lang_en else R.string.lang_pl) }, { c.settings.setLanguage(it) })
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.settings_level), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(6.dp))
@@ -123,7 +126,14 @@ fun SettingsScreen(nav: NavController) {
                     ToggleRow(stringResource(R.string.settings_haptics), null, s.haptics) { c.settings.setHaptics(it) }
 
                     SectionLabel(stringResource(R.string.settings_privacy_section), Modifier.padding(top = 18.dp))
-                    ToggleRow(stringResource(R.string.settings_memory), stringResource(R.string.settings_memory_desc), s.learningMemory) { c.settings.setLearningMemory(it) }
+                    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 8.dp)) {
+                        Icon(RecallIcons.Shield, null, tint = RecallColors.GreenText, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(stringResource(R.string.settings_memory), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.settings_memory_desc), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     LinkRow(stringResource(R.string.settings_delete_data), RecallIcons.Trash, danger = true) { confirmDelete = true }
                     if (deleted) { Spacer(Modifier.height(8.dp)); MessageCard(stringResource(R.string.settings_deleted), tone = Tone.SUCCESS) }
@@ -270,7 +280,7 @@ private fun PlanCard(p: Plan, current: Plan, features: List<Int>, offers: List<P
  * Supports '#' headings, '-' bullets and paragraphs.
  */
 @Composable
-fun LegalScreen(nav: NavController, doc: String) {
+fun LegalScreen(onBack: () -> Unit, doc: String) {
     val c = LocalContainer.current
     val context = LocalContext.current
     val lang = c.settings.contentLanguage()
@@ -293,7 +303,7 @@ fun LegalScreen(nav: NavController, doc: String) {
     val title = stringResource(when (doc) { "terms" -> R.string.settings_terms; "privacy" -> R.string.settings_privacy; "ai" -> R.string.settings_ai; else -> R.string.settings_licenses })
     RecallBackground {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title, onBack = { nav.popBackStack() })
+            ScreenHeader(title, onBack = onBack)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp)) {
                 ContentColumn {
                     text.lines().forEach { line ->

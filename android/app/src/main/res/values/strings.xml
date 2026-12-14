@@ -176,7 +176,6 @@
     <string name="teacher_mode_voice">Voice</string>
     <string name="teacher_mode_video">Video</string>
     <string name="teacher_knows">Knows your weak spots: %1$s</string>
-    <string name="teacher_memory_off">Learning memory is off</string>
     <string name="teacher_thinking">Thinking…</string>
     <string name="teacher_welcome">Hi, I\'m %1$s, your AI teacher. What are we learning today?</string>
     <string name="teacher_welcome_weak">Hi, I\'m %1$s, your AI teacher. Want to go through “%2$s” together? You found it tricky last time.</string>
@@ -267,7 +266,6 @@
     <string name="settings_title">Settings</string>
     <string name="settings_study">Studying</string>
     <string name="settings_language">App language</string>
-    <string name="lang_system">System default</string>
     <string name="lang_en">English</string>
     <string name="lang_pl">Polski</string>
     <string name="settings_level">Default level</string>
@@ -276,7 +274,7 @@
     <string name="settings_haptics">Vibration feedback</string>
     <string name="settings_privacy_section">Privacy</string>
     <string name="settings_memory">Learning memory</string>
-    <string name="settings_memory_desc">Lets the AI Teacher and Panic Mode see the names of concepts you find hard. Your answers and files are never shared.</string>
+    <string name="settings_memory_desc">Recall remembers which concepts you find hard (only their names, never your answers or files) so the AI Teacher and Panic Mode can focus on them. This is part of how Recall works.</string>
     <string name="settings_delete_data">Delete all my data</string>
     <string name="settings_delete_data_body">This permanently removes all quizzes, flashcards, notes, chats and progress from this device. Active subscriptions are managed in Google Play and are not cancelled by this.</string>
     <string name="settings_deleted">All study data deleted.</string>
@@ -342,4 +340,9 @@
     <string name="ai_locked_body">A parent or guardian needs to agree first. You can still practise saved materials.</string>
     <string name="ai_locked_action">Ask for consent</string>
 
+    <string name="onb_level_title">What are you studying for?</string>
+    <string name="onb_level_body">Recall adjusts questions and explanations to your level. You can change it later in Settings.</string>
+    <string name="home_upgrade">Upgrade</string>
+    <string name="home_plan_free_hint">Free plan · daily limits</string>
+    <string name="home_plan_paid_hint">All features unlocked</string>
 </resources>

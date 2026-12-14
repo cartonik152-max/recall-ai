@@ -68,8 +68,9 @@ fun HomeScreen(nav: NavController) {
                             style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                         Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyLarge, color = RecallColors.TextSecondary)
                     }
-                    Badge(stringResource(when (plan) { Plan.FREE -> R.string.plan_free; Plan.PRO -> R.string.plan_pro; Plan.ULTRA -> R.string.plan_ultra }), RecallColors.SoftGreen, RecallColors.GreenText)
                 }
+                Spacer(Modifier.height(14.dp))
+                PlanStrip(plan, onClick = { nav.navigate(Routes.PAYWALL) })
                 if (streak > 1) {
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,6 +168,28 @@ private fun RecommendationCard(rec: ProgressCalculator.Recommendation, onClick: 
             }
             Spacer(Modifier.width(12.dp))
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = RecallColors.SoftYellow, modifier = Modifier.size(32.dp)) }
+        }
+    }
+}
+
+/** Always-visible plan status; on Free it doubles as the upgrade entry point. */
+@Composable
+private fun PlanStrip(plan: Plan, onClick: () -> Unit) {
+    val free = plan == Plan.FREE
+    RecallCard(
+        color = if (free) RecallColors.SoftYellow else RecallColors.SoftGreen,
+        borderColor = if (free) RecallColors.Yellow else RecallColors.Green,
+        padding = 12.dp, onClick = onClick,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(RecallIcons.Star, RecallColors.Card, if (free) RecallColors.YellowText else RecallColors.GreenText, 36.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(when (plan) { Plan.FREE -> R.string.plan_free; Plan.PRO -> R.string.plan_pro; Plan.ULTRA -> R.string.plan_ultra }), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(if (free) R.string.home_plan_free_hint else R.string.home_plan_paid_hint), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+            }
+            if (free) Badge(stringResource(R.string.home_upgrade), RecallColors.DeepGreen, Color.White)
+            else Icon(RecallIcons.Chevron, null, tint = RecallColors.TextSecondary)
         }
     }
 }

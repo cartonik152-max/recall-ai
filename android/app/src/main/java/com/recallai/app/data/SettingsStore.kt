@@ -22,10 +22,12 @@ data class AppSettings(
     val parentalConsentTermsVersion: String? = null,
     val reducedMotion: Boolean = false,
     val haptics: Boolean = true,
+    /** Always on: connected learning is the core of the product (disclosed in the privacy policy). */
     val learningMemory: Boolean = true,
+    val levelChosen: Boolean = false,
     val defaultLevel: EducationLevel = EducationLevel.HIGH_SCHOOL,
     val voiceSpeed: Float = 1.0f,
-    val language: String = "",
+    val language: String = "pl",
     val persona: String = "ada",
     val completionsSinceAd: Int = 0,
     val debugPlan: String = "",
@@ -38,7 +40,7 @@ data class AppSettings(
     val needsParentalConsent: Boolean get() = ageBand == AgeBand.UNDER_13 || ageBand == AgeBand.AGE_13_15
     val hasParentalConsent: Boolean get() = parentalConsentAt > 0 && parentalConsentTermsVersion == termsVersion
     val aiAllowed: Boolean get() = termsVersion != null && (!needsParentalConsent || hasParentalConsent)
-    fun onboardingDone(currentTerms: String) = termsVersion == currentTerms && privacyAcknowledgedAt > 0 && ageBand != AgeBand.UNKNOWN
+    fun onboardingDone(currentTerms: String) = termsVersion == currentTerms && privacyAcknowledgedAt > 0 && ageBand != AgeBand.UNKNOWN && levelChosen
 }
 
 /** Small preferences store. No personal data beyond an age band; no birthday, name or email. */
@@ -60,10 +62,11 @@ class SettingsStore(context: Context) {
         parentalConsentTermsVersion = prefs.getString("parent_consent_terms", null),
         reducedMotion = prefs.getBoolean("reduced_motion", false),
         haptics = prefs.getBoolean("haptics", true),
-        learningMemory = prefs.getBoolean("learning_memory", true),
+        learningMemory = true,
+        levelChosen = prefs.getBoolean("level_chosen", false),
         defaultLevel = runCatching { EducationLevel.valueOf(prefs.getString("level", "HIGH_SCHOOL")!!) }.getOrDefault(EducationLevel.HIGH_SCHOOL),
         voiceSpeed = prefs.getFloat("voice_speed", 1.0f),
-        language = prefs.getString("language", "") ?: "",
+        language = prefs.getString("language", null) ?: "pl",
         persona = prefs.getString("persona", "ada") ?: "ada",
         completionsSinceAd = prefs.getInt("completions_since_ad", 0),
         debugPlan = prefs.getString("debug_plan", "") ?: "",
@@ -81,29 +84,31 @@ class SettingsStore(context: Context) {
     fun recordParentalConsent(termsVersion: String, now: Long) = update { putLong("parent_consent_at", now); putString("parent_consent_terms", termsVersion) }
     fun setReducedMotion(v: Boolean) = update { putBoolean("reduced_motion", v) }
     fun setHaptics(v: Boolean) = update { putBoolean("haptics", v) }
-    fun setLearningMemory(v: Boolean) = update { putBoolean("learning_memory", v) }
-    fun setDefaultLevel(v: EducationLevel) = update { putString("level", v.name) }
+    fun setDefaultLevel(v: EducationLevel) = update { putString("level", v.name); putBoolean("level_chosen", true) }
     fun setVoiceSpeed(v: Float) = update { putFloat("voice_speed", v.coerceIn(0.6f, 1.4f)) }
     fun setPersona(id: String) = update { putString("persona", id) }
     fun setDebugPlan(v: String) = update { putString("debug_plan", v) }
     fun recordCompletion() = update { putInt("completions_since_ad", prefs.getInt("completions_since_ad", 0) + 1) }
     fun resetAdCounter() = update { putInt("completions_since_ad", 0) }
 
+    /** Recall is made for Polish students: Polish unless the student picks English. */
     fun setLanguage(tag: String) {
-        update { putString("language", tag) }
-        AppCompatDelegate.setApplicationLocales(if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
+        val t = if (tag == "en") "en" else "pl"
+        update { putString("language", t) }
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(t))
+    }
+
+    /** Applies the saved (or default Polish) language at startup. */
+    fun applyLanguage() {
+        val t = _settings.value.language
+        if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != t) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(t))
     }
 
     /** Language used for AI content: explicit app language, else the device language if supported. */
-    fun contentLanguage(): String {
-        val explicit = _settings.value.language
-        if (explicit.isNotEmpty()) return explicit
-        val app = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
-        return if (app.language == "pl") "pl" else "en"
-    }
+    fun contentLanguage(): String = if (_settings.value.language == "en") "en" else "pl"
 
     /** Clears study settings but keeps legal acceptance records (they're needed as evidence). */
     fun resetAfterDataDeletion() = update {
-        remove("install_id"); remove("completions_since_ad"); remove("learning_memory"); remove("persona")
+        remove("install_id"); remove("completions_since_ad"); remove("persona")
     }
 }

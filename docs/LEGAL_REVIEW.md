@@ -13,6 +13,7 @@ Recall is intended for students including minors. The app was built privacy-firs
 6. Android speech recognition may send audio to the device's speech provider; confirm and disclose accurately.
 7. Data safety form in Play Console.
 8. DPIA (likely required: children + AI).
+9a. Learning memory is now always on (product decision). Confirm the legal basis (contract/legitimate interest vs. consent) for always sending weak-concept names with AI requests, especially for minors.
 
 ## Consumer, subscription and AI law
 9. EU consumer rules for digital content and subscriptions (withdrawal right waiver at purchase, cancellation, price display incl. VAT) — Play handles checkout, but terms must be correct.

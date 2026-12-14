@@ -31,7 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -109,8 +112,18 @@ fun RecallRoot() {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     val showNav = current in TABS.map { it.route }
-    // Decided once per launch; onboarding navigates to Home itself when finished.
-    val start = remember { if (settings.onboardingDone(BuildConfig.TERMS_VERSION)) Routes.HOME else Routes.ONBOARDING }
+    // Home is always the root of the graph (tabs pop back to it). First-run onboarding is shown
+    // outside the graph, so it can never become a missing start destination.
+    val start = Routes.HOME
+    if (!settings.onboardingDone(BuildConfig.TERMS_VERSION)) {
+        var legalDoc by rememberSaveable { mutableStateOf<String?>(null) }
+        val doc = legalDoc
+        if (doc != null) {
+            BackHandler { legalDoc = null }
+            LegalScreen(onBack = { legalDoc = null }, doc = doc)
+        } else OnboardingScreen(onDone = {}, openLegal = { legalDoc = it })
+        return
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(RecallColors.Background)) {
         val wide = maxWidth >= 840.dp
@@ -130,10 +143,17 @@ fun RecallRoot() {
     }
 }
 
-private fun NavHostController.switchTab(route: String) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+private fun NavHostController.switchTab(route: String) {
+    if (route == Routes.HOME) {
+        // Home is the root: just pop everything above it.
+        if (!popBackStack(Routes.HOME, inclusive = false)) navigate(Routes.HOME) { launchSingleTop = true }
+        return
+    }
+    navigate(route) {
+        popUpTo(Routes.HOME) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
 
 @Composable
@@ -184,9 +204,8 @@ private fun RecallNavHost(nav: NavHostController, start: String) {
         composable(Routes.ONBOARDING) {
             OnboardingScreen(
                 onDone = {
-                    // Opened from a consent gate → go back to it; first run → replace with Home.
-                    if (nav.previousBackStackEntry != null) nav.popBackStack()
-                    else nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                    // Opened from a consent gate: go back to it.
+                    if (!nav.popBackStack()) nav.navigate(Routes.HOME)
                 },
                 openLegal = { nav.navigate(Routes.legal(it)) },
             )
@@ -215,6 +234,6 @@ private fun RecallNavHost(nav: NavHostController, start: String) {
         }
         composable(Routes.PANIC_SESSION, listOf(str("panicId"))) { e -> PanicSessionScreen(nav, e.arguments?.getString("panicId").orEmpty()) }
         composable(Routes.PAYWALL) { PaywallScreen(nav) }
-        composable(Routes.LEGAL, listOf(str("doc"))) { e -> LegalScreen(nav, e.arguments?.getString("doc").orEmpty()) }
+        composable(Routes.LEGAL, listOf(str("doc"))) { e -> LegalScreen(onBack = { nav.popBackStack() }, doc = e.arguments?.getString("doc").orEmpty()) }
     }
 }

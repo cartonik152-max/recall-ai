@@ -50,6 +50,8 @@ import com.recallai.app.BuildConfig
 import com.recallai.app.R
 import com.recallai.app.data.AgeBand
 import com.recallai.app.ui.LocalContainer
+import com.recallai.app.ui.levelLabel
+import com.recallai.core.model.EducationLevel
 import com.recallai.app.ui.components.ContentColumn
 import com.recallai.app.ui.components.PrimaryButton
 import com.recallai.app.ui.components.RecallBackground
@@ -68,8 +70,9 @@ fun OnboardingScreen(onDone: () -> Unit, openLegal: (String) -> Unit) {
     val c = LocalContainer.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val alreadyAcceptedCurrent = settings.termsVersion == BuildConfig.TERMS_VERSION && settings.privacyAcknowledgedAt > 0 && settings.ageBand != AgeBand.UNKNOWN
-    // Returning users (e.g. from "AI features need consent") go straight to the consent step.
-    var step by rememberSaveable { mutableIntStateOf(if (alreadyAcceptedCurrent) 2 else 0) }
+    // Returning users skip what they've already answered: level (added later) or the consent step.
+    var step by rememberSaveable { mutableIntStateOf(if (alreadyAcceptedCurrent) (if (settings.levelChosen) 3 else 2) else 0) }
+    var levelPicked by rememberSaveable { mutableStateOf(settings.levelChosen) }
     var terms by rememberSaveable { mutableStateOf(false) }
     var privacy by rememberSaveable { mutableStateOf(false) }
     var parent by rememberSaveable { mutableStateOf(false) }
@@ -100,6 +103,15 @@ fun OnboardingScreen(onDone: () -> Unit, openLegal: (String) -> Unit) {
                                 }
                             }
                             2 -> {
+                                Text(stringResource(R.string.onb_level_title), style = MaterialTheme.typography.headlineMedium)
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.onb_level_body), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary)
+                                Spacer(Modifier.height(18.dp))
+                                EducationLevel.entries.forEach { l ->
+                                    SelectChip(levelLabel(l), levelPicked && settings.defaultLevel == l, { c.settings.setDefaultLevel(l); levelPicked = true }, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+                                }
+                            }
+                            3 -> {
                                 Text(stringResource(R.string.onb_terms_title), style = MaterialTheme.typography.headlineMedium)
                                 Spacer(Modifier.height(6.dp))
                                 Text(stringResource(R.string.onb_terms_body), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary)
@@ -123,6 +135,7 @@ fun OnboardingScreen(onDone: () -> Unit, openLegal: (String) -> Unit) {
                 when (step) {
                     0 -> PrimaryButton(stringResource(R.string.action_continue), { step = 1 })
                     1 -> PrimaryButton(stringResource(R.string.action_continue), { step = 2 }, enabled = settings.ageBand != AgeBand.UNKNOWN)
+                    2 -> PrimaryButton(stringResource(R.string.action_continue), { if (alreadyAcceptedCurrent && settings.levelChosen) onDone() else step = 3 }, enabled = levelPicked)
                     else -> {
                         PrimaryButton(stringResource(R.string.onb_start), {
                             val now = System.currentTimeMillis()

@@ -164,7 +164,6 @@
     <string name="teacher_mode_voice">Głos</string>
     <string name="teacher_mode_video">Wideo</string>
     <string name="teacher_knows">Zna Twoje słabe punkty: %1$s</string>
-    <string name="teacher_memory_off">Pamięć nauki jest wyłączona</string>
     <string name="teacher_thinking">Myślę…</string>
     <string name="teacher_welcome">Cześć, jestem %1$s, Twój nauczyciel AI. Czego dziś się uczymy?</string>
     <string name="teacher_welcome_weak">Cześć, jestem %1$s, Twój nauczyciel AI. Chcesz razem przejść przez „%2$s”? Ostatnio było to trudne.</string>
@@ -251,7 +250,6 @@
     <string name="settings_title">Ustawienia</string>
     <string name="settings_study">Nauka</string>
     <string name="settings_language">Język aplikacji</string>
-    <string name="lang_system">Domyślny systemu</string>
     <string name="lang_en">English</string>
     <string name="lang_pl">Polski</string>
     <string name="settings_level">Domyślny etap nauki</string>
@@ -260,7 +258,7 @@
     <string name="settings_haptics">Wibracje</string>
     <string name="settings_privacy_section">Prywatność</string>
     <string name="settings_memory">Pamięć nauki</string>
-    <string name="settings_memory_desc">Pozwala Nauczycielowi AI i Trybowi Paniki widzieć nazwy zagadnień, które sprawiają Ci trudność. Twoje odpowiedzi i pliki nigdy nie są udostępniane.</string>
+    <string name="settings_memory_desc">Recall zapamiętuje, które zagadnienia sprawiają Ci trudność (tylko ich nazwy, nigdy Twoje odpowiedzi ani pliki), aby Nauczyciel AI i Tryb Paniki mogły się na nich skupić. To część działania Recall.</string>
     <string name="settings_delete_data">Usuń wszystkie moje dane</string>
     <string name="settings_delete_data_body">Trwale usuwa z tego urządzenia wszystkie quizy, fiszki, notatki, rozmowy i postępy. Aktywne subskrypcje zarządzane są w Google Play i nie zostaną przez to anulowane.</string>
     <string name="settings_deleted">Usunięto wszystkie dane nauki.</string>
@@ -323,4 +321,9 @@
     <string name="ai_locked_title">Funkcje AI wymagają zgody</string>
     <string name="ai_locked_body">Najpierw zgodę musi wyrazić rodzic lub opiekun. Zapisane materiały możesz ćwiczyć dalej.</string>
     <string name="ai_locked_action">Poproś o zgodę</string>
+    <string name="onb_level_title">Na jakim etapie nauki jesteś?</string>
+    <string name="onb_level_body">Recall dopasuje pytania i wyjaśnienia do Twojego poziomu. Możesz to zmienić później w Ustawieniach.</string>
+    <string name="home_upgrade">Ulepsz</string>
+    <string name="home_plan_free_hint">Plan darmowy · dzienne limity</string>
+    <string name="home_plan_paid_hint">Wszystkie funkcje odblokowane</string>
 </resources>

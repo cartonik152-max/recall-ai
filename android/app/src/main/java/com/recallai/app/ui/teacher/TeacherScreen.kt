@@ -169,10 +169,7 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
     val personaName = stringResource(persona.nameRes)
     var choosingPersona by remember { mutableStateOf(false) }
 
-    val weak = remember(settings.learningMemory) {
-        if (!settings.learningMemory) emptyList()
-        else WeaknessAnalyzer.weaknesses(WeaknessAnalyzer.allResults(c.repo.data.value.events), limit = 3).map { it.concept }
-    }
+    val weak = remember { WeaknessAnalyzer.weaknesses(WeaknessAnalyzer.allResults(c.repo.data.value.events), limit = 3).map { it.concept } }
     val welcome = if (concept.isNotBlank()) stringResource(R.string.teacher_welcome_weak, personaName, concept) else stringResource(R.string.teacher_welcome, personaName)
     LaunchedEffect(Unit) { vm.welcome(welcome) }
 
@@ -192,9 +189,9 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
                     DisclosureBanner(stringResource(if (vm.mode == TeacherMode.VIDEO) R.string.video_disclosure else R.string.teacher_disclosure))
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (weak.isEmpty()) (if (!settings.learningMemory) stringResource(R.string.teacher_memory_off) else "") else stringResource(R.string.teacher_knows, weak.joinToString(", ")),
+                        if (weak.isEmpty()) "" else stringResource(R.string.teacher_knows, weak.joinToString(", ")),
                         style = MaterialTheme.typography.bodySmall, color = RecallColors.GreenText,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { nav.navigate(Routes.SETTINGS) }.padding(vertical = 2.dp),
+                        modifier = Modifier.padding(vertical = 2.dp),
                     )
                 }
                 Box(Modifier.weight(1f)) {
