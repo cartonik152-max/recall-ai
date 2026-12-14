@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Recall AI</string>
+    <string name="app_name" translatable="false">Recall AI</string>
     <string name="slogan">The study app that learns how you learn.</string>
 
     <!-- Common actions -->
@@ -13,8 +13,6 @@
     <string name="action_close">Close</string>
     <string name="action_back">Back</string>
     <string name="action_done">Done</string>
-    <string name="action_next">Next</string>
-    <string name="action_upgrade">See plans</string>
     <string name="action_edit">Edit</string>
     <string name="action_more">More options</string>
 
@@ -47,7 +45,6 @@
     <string name="home_recommend_start_body">Recall learns your weak spots from your answers.</string>
     <string name="home_resume">Pick up where you left off</string>
     <string name="home_resume_quiz">Quiz: %1$s</string>
-    <string name="home_streak">%1$d-day streak</string>
 
     <!-- Errors -->
     <string name="error_offline">You\'re offline. Saved quizzes, flashcards and notes still work.</string>
@@ -119,7 +116,6 @@
     <string name="quiz_exit_body">Your progress is saved. You can resume from the Library.</string>
     <string name="quiz_exit_confirm">Leave</string>
     <string name="quiz_keep_going">Keep going</string>
-    <string name="quiz_exam_saved">Answer saved</string>
     <string name="quiz_grounded">Based on your materials</string>
 
     <!-- Results -->
@@ -161,8 +157,6 @@
     <string name="cards_session_done">Session complete</string>
     <string name="cards_session_summary">%1$d known · %2$d to review again</string>
     <string name="cards_practice_all">Practise all cards</string>
-    <string name="cards_review_due">Review due cards</string>
-    <string name="cards_nothing_due">Nothing is due right now. You can still practise anytime.</string>
     <string name="cards_edit_title">Edit deck</string>
     <string name="cards_front">Front</string>
     <string name="cards_back">Back</string>
@@ -188,7 +182,6 @@
     <string name="teacher_welcome_weak">Hi, I\'m %1$s, your AI teacher. Want to go through “%2$s” together? You found it tricky last time.</string>
     <string name="teacher_choose">Choose a teacher</string>
     <string name="teacher_send">Send</string>
-    <string name="teacher_new_chat">New conversation</string>
     <string name="voice_tap_to_talk">Tap to talk</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_speaking">Speaking — tap to interrupt</string>
@@ -199,16 +192,12 @@
     <string name="voice_permission">Recall needs the microphone so you can talk to your teacher.</string>
     <string name="voice_unavailable">Speech recognition isn\'t available on this device.</string>
     <string name="voice_not_heard">I didn\'t catch that. Tap and try again.</string>
-    <string name="voice_pro">Voice tutoring is part of Recall Pro.</string>
-    <string name="video_ultra">Live video tutoring is part of Recall Ultra.</string>
     <string name="video_connecting">Connecting to your teacher…</string>
     <string name="video_reconnecting">Connection dropped. Reconnecting…</string>
     <string name="video_low_quality">Weak connection: using lower video quality</string>
     <string name="video_failed">We couldn\'t connect the video call. Check your internet connection and try again.</string>
     <string name="video_not_configured">Video tutoring isn\'t set up on our server yet.</string>
     <string name="video_end">End call</string>
-    <string name="video_mute">Mute microphone</string>
-    <string name="video_unmute">Unmute microphone</string>
     <string name="video_disclosure">AI-generated video teacher. Not a real person.</string>
     <string name="persona_ada">Ms. Ada</string>
     <string name="persona_ada_subject">Maths</string>
@@ -236,7 +225,6 @@
     <string name="panic_focus">Prioritising your weak spots: %1$s</string>
     <string name="panic_disclaimer">A quick revision aid. It can\'t guarantee exam results.</string>
     <string name="panic_finish">Finish</string>
-    <string name="panic_saved">Saved to your Library</string>
 
     <!-- Library -->
     <string name="library_title">Library</string>

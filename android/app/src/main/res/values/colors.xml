@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="recall_background">#FFFDF7</color>
-    <color name="recall_yellow">#E9C85B</color>
-    <color name="recall_green">#7BBF6A</color>
-    <color name="recall_green_deep">#5FA250</color>
-    <color name="recall_soft_yellow">#F8EDBF</color>
 </resources>

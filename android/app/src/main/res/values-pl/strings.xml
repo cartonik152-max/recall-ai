@@ -11,8 +11,6 @@
     <string name="action_close">Zamknij</string>
     <string name="action_back">Wstecz</string>
     <string name="action_done">Gotowe</string>
-    <string name="action_next">Dalej</string>
-    <string name="action_upgrade">Zobacz plany</string>
     <string name="action_edit">Edytuj</string>
     <string name="action_more">Więcej opcji</string>
 
@@ -42,7 +40,6 @@
     <string name="home_recommend_start_body">Recall poznaje Twoje słabe punkty na podstawie odpowiedzi.</string>
     <string name="home_resume">Kontynuuj od miejsca, w którym skończyłeś</string>
     <string name="home_resume_quiz">Quiz: %1$s</string>
-    <string name="home_streak">Seria: %1$d dni</string>
 
     <string name="error_offline">Jesteś offline. Zapisane quizy, fiszki i notatki nadal działają.</string>
     <string name="error_not_configured">Funkcje AI nie są jeszcze skonfigurowane w tej wersji. Zapisane materiały działają.</string>
@@ -111,7 +108,6 @@
     <string name="quiz_exit_body">Postęp jest zapisany. Możesz wrócić z Biblioteki.</string>
     <string name="quiz_exit_confirm">Wyjdź</string>
     <string name="quiz_keep_going">Zostań</string>
-    <string name="quiz_exam_saved">Odpowiedź zapisana</string>
     <string name="quiz_grounded">Na podstawie Twoich materiałów</string>
 
     <string name="results_title">Quiz ukończony</string>
@@ -150,8 +146,6 @@
     <string name="cards_session_done">Sesja ukończona</string>
     <string name="cards_session_summary">Umiem: %1$d · do powtórki: %2$d</string>
     <string name="cards_practice_all">Ćwicz wszystkie fiszki</string>
-    <string name="cards_review_due">Powtórz zaplanowane</string>
-    <string name="cards_nothing_due">Teraz nic nie czeka na powtórkę. Możesz ćwiczyć w każdej chwili.</string>
     <string name="cards_edit_title">Edytuj talię</string>
     <string name="cards_front">Przód</string>
     <string name="cards_back">Tył</string>
@@ -176,7 +170,6 @@
     <string name="teacher_welcome_weak">Cześć, jestem %1$s, Twój nauczyciel AI. Chcesz razem przejść przez „%2$s”? Ostatnio było to trudne.</string>
     <string name="teacher_choose">Wybierz nauczyciela</string>
     <string name="teacher_send">Wyślij</string>
-    <string name="teacher_new_chat">Nowa rozmowa</string>
     <string name="voice_tap_to_talk">Dotknij, aby mówić</string>
     <string name="voice_listening">Słucham…</string>
     <string name="voice_speaking">Mówię — dotknij, aby przerwać</string>
@@ -187,16 +180,12 @@
     <string name="voice_permission">Recall potrzebuje mikrofonu, abyś mógł rozmawiać z nauczycielem.</string>
     <string name="voice_unavailable">Rozpoznawanie mowy nie jest dostępne na tym urządzeniu.</string>
     <string name="voice_not_heard">Nie usłyszałem. Dotknij i spróbuj ponownie.</string>
-    <string name="voice_pro">Lekcje głosowe są w planie Recall Pro.</string>
-    <string name="video_ultra">Lekcje wideo na żywo są w planie Recall Ultra.</string>
     <string name="video_connecting">Łączę z nauczycielem…</string>
     <string name="video_reconnecting">Połączenie przerwane. Łączę ponownie…</string>
     <string name="video_low_quality">Słabe łącze: niższa jakość wideo</string>
     <string name="video_failed">Nie udało się połączyć rozmowy wideo. Sprawdź internet i spróbuj ponownie.</string>
     <string name="video_not_configured">Lekcje wideo nie są jeszcze skonfigurowane na naszym serwerze.</string>
     <string name="video_end">Zakończ</string>
-    <string name="video_mute">Wycisz mikrofon</string>
-    <string name="video_unmute">Włącz mikrofon</string>
     <string name="video_disclosure">Nauczyciel wideo wygenerowany przez AI. To nie jest prawdziwa osoba.</string>
     <string name="persona_ada">Pani Ada</string>
     <string name="persona_ada_subject">Matematyka</string>
@@ -223,7 +212,6 @@
     <string name="panic_focus">Najpierw Twoje słabe punkty: %1$s</string>
     <string name="panic_disclaimer">Szybka pomoc w powtórce. Nie gwarantuje wyniku egzaminu.</string>
     <string name="panic_finish">Zakończ</string>
-    <string name="panic_saved">Zapisano w Bibliotece</string>
 
     <string name="library_title">Biblioteka</string>
     <string name="library_search">Szukaj w materiałach</string>
