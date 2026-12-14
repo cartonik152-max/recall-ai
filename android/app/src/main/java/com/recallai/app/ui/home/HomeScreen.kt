@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -117,7 +118,7 @@ fun HomeScreen(nav: NavController) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         tiles.chunked(cols).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                row.forEach { t -> FeatureTile(t, Modifier.weight(1f)) }
+                                row.forEach { t -> FeatureTile(t, Modifier.weight(1f).testTag("tile_${t.title}")) }
                             }
                         }
                     }

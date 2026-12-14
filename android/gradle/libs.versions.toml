@@ -15,6 +15,9 @@ playAds = "24.4.0"
 ump = "3.2.0"
 junit4 = "4.13.2"
 junit5 = "5.11.4"
+androidxTestExt = "1.2.1"
+androidxTestRunner = "1.6.2"
+uiautomator = "2.3.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -38,6 +41,11 @@ androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 play-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playAds" }
 ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
+androidx-test-ext = { module = "androidx.test.ext:junit", version.ref = "androidxTestExt" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit5" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 

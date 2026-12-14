@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,7 +93,7 @@ fun SettingsScreen(nav: NavController) {
                 ContentColumn {
                     // Plan
                     // Plan is the most prominent card in Settings.
-                    RecallCard(onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
+                    RecallCard(Modifier.testTag("settings_plan"), onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText, 48.dp)
                             Spacer(Modifier.width(14.dp))

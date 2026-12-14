@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -161,6 +162,7 @@ private fun RecallBottomBar(nav: NavHostController, current: String?) {
     NavigationBar(containerColor = RecallColors.Card, tonalElevation = 0.dp) {
         TABS.forEach { tab ->
             NavigationBarItem(
+                modifier = Modifier.testTag("nav_${tab.route}"),
                 selected = current == tab.route,
                 onClick = { nav.switchTab(tab.route) },
                 icon = { Icon(tab.icon, null, Modifier.size(24.dp)) },
@@ -179,6 +181,7 @@ private fun RecallRail(nav: NavHostController, current: String?) {
     NavigationRail(containerColor = RecallColors.Card, modifier = Modifier.padding(top = 24.dp)) {
         TABS.forEach { tab ->
             NavigationRailItem(
+                modifier = Modifier.testTag("nav_${tab.route}"),
                 selected = current == tab.route,
                 onClick = { nav.switchTab(tab.route) },
                 icon = { Icon(tab.icon, null) },

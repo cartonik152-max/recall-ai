@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -276,6 +277,7 @@ private fun FlipCard(card: Flashcard, flipped: Boolean, onFlip: () -> Unit, modi
             .clip(shape)
             .background(if (showBack) RecallColors.SoftGreen else RecallColors.Card)
             .border(1.dp, RecallColors.Border, shape)
+            .testTag("flashcard")
             .clickable(role = Role.Button, onClick = onFlip)
             .semantics { contentDescription = if (showBack) card.back else card.front }
             .padding(28.dp),

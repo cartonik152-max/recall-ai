@@ -32,6 +32,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
         buildConfigField("String", "TERMS_VERSION", "\"2026-12-14\"")
         // AdMob (not secrets). Debug builds use Google's official TEST ad unit so no real ads are clicked by accident.
@@ -119,6 +120,14 @@ dependencies {
     implementation(libs.ump)
 
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    // Screenshot tour on an emulator (.github/workflows/screenshots.yml)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test)
+    androidTestImplementation(libs.androidx.test.ext)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.uiautomator)
 
     testImplementation(libs.junit4)
     testImplementation(kotlin("test"))
