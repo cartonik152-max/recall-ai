@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light navigation bar icons need API 27+. -->
+    <style name="Theme.Recall" parent="Theme.Recall.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

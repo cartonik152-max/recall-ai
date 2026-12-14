@@ -74,6 +74,12 @@ android {
         generateLocaleConfig = true
     }
 
+    lint {
+        // Print the full report into the CI log.
+        textReport = true
+        textOutput = file("stdout")
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
