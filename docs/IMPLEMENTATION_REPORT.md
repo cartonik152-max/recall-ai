@@ -10,14 +10,14 @@ This report separates four things on purpose: **what is implemented**, **what wa
 
 | Area | Implemented | Tested here | Notes |
 |---|---|---|---|
-| Core learning engine (`android/core`) | ✅ | ✅ **22/22 JVM tests pass** (run with kotlinc 2.0.21 in the build sandbox) | Grading, SRS, weaknesses, progress, entitlements, ad rules, validator, math checker, JSON |
-| Backend (`backend/`) | ✅ | ✅ **18/18 tests pass**, `tsc --noEmit` clean | AI provider calls are tested against a fake upstream, not the real Groq/Simli APIs |
-| Android app module (`android/app`) | ✅ | ⚠️ **Not compiled yet** | The build sandbox cannot reach Google's Maven repository, so AGP/Compose could not be downloaded. Compilation happens in GitHub Actions (`.github/workflows/ci.yml`). Expect a first round of compile fixes. |
+| Core learning engine (`android/core`) | ✅ | ✅ **22/22 JVM tests pass** (locally and in GitHub Actions via Gradle) | Grading, SRS, weaknesses, progress, entitlements, ad rules, validator, math checker, JSON |
+| Backend (`backend/`) | ✅ | ✅ **18/18 tests pass**, `tsc --noEmit` clean (locally and in GitHub Actions) | AI provider calls are tested against a fake upstream, not the real Groq/Simli APIs |
+| Android app module (`android/app`) | ✅ | ✅ **Compiles in GitHub Actions; debug APK built (~31 MB); app unit tests pass; Android lint: 0 errors** (26 warnings, mostly newer library versions available and plural-form suggestions) | Build fixes so far: CI SDK setup, one shadowed variable, one API-27 theme attribute, a quiz transition bug found by lint, untranslatable app name. |
 | Audio conversion for video avatar | ✅ | ✅ 2/2 tests pass | `Pcm.kt` is pure Kotlin |
 | EN/PL resources | ✅ | ✅ script check | 306 strings + 4 plurals referenced, all defined in both languages |
 | Screens on real devices / tablets | ✅ written | ❌ **not visually inspected** | Needs a successful build, then emulator screenshots at phone and tablet sizes |
 
-**Do not treat this as finished.** The brief requires launching the app and inspecting every screen; that has not happened yet because the APK has not been built.
+**Do not treat this as finished.** The APK now builds, but nobody has launched it yet. The brief requires running the app and inspecting every screen at phone and tablet sizes; that is the next step.
 
 ## 2. What is implemented
 
@@ -64,7 +64,7 @@ No accounts; data stored locally with atomic writes; backups excluded; only an a
 
 ## 4. Incomplete / known limitations
 
-1. **Android build not yet compiled or run** (see §1). Highest priority. Library versions in `gradle/libs.versions.toml` were chosen from memory (AGP 8.11.1, Kotlin 2.2.0, Compose BOM 2025.06.00, Billing 8.0.0, …) and may need adjusting; the Billing 8 `queryProductDetailsAsync` callback shape is the most likely compile issue.
+1. **The APK builds but has not been run** on an emulator or device yet (see §1). Library versions (AGP 8.11.1, Kotlin 2.2.0, Compose BOM 2025.06.00, Billing 8.0.0, …) compile; lint reports newer versions are available — upgrade deliberately after first device testing.
 2. **No visual QA**: no screenshots at phone/tablet sizes yet. Plan: add Roborazzi screenshot tests or capture from emulators in CI once the build is green.
 3. **Quota counters** on Cloudflare KV are eventually consistent (approximate). Use a Durable Object or a database for strict limits.
 4. **Abuse prevention** relies on install-ID + IP rate limits. For production add **Play Integrity API** attestation; install IDs can be regenerated.
@@ -78,7 +78,8 @@ No accounts; data stored locally with atomic writes; backups excluded; only an a
 
 ## 5. Must be resolved before commercial release
 
-- [ ] Green CI build, then fix compile errors and run on at least: a low-end phone (Android 8/9, 2–3 GB RAM), a modern phone, a 10" tablet; screenshot every screen; fix layout/contrast/animation issues.
+- [x] Green CI build (tests + debug APK + lint without errors).
+- [ ] Run on at least: a low-end phone (Android 8/9, 2–3 GB RAM), a modern phone, a 10" tablet; screenshot every screen; fix layout/contrast/animation issues.
 - [ ] Legal review of everything in `docs/LEGAL_REVIEW.md` (age thresholds, verifiable parental consent, privacy policy, terms, EU withdrawal rights, AI Act transparency, provider DPAs and age limits).
 - [ ] Verify current prices, quotas, data retention, training-use and age policies for Groq and Simli; re-derive plan quotas (`docs/COSTS.md`); set `DAILY_BUDGET_USD` and per-model prices.
 - [ ] Create Play Console products/base plans with the PLN prices (14.99 / 99.99 / 59.99) and test purchases with licence testers only.
