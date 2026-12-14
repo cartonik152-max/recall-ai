@@ -186,12 +186,6 @@
     <string name="video_not_configured">Lekcje wideo nie są jeszcze skonfigurowane na naszym serwerze.</string>
     <string name="video_end">Zakończ</string>
     <string name="video_disclosure">Nauczyciel wideo wygenerowany przez AI. To nie jest prawdziwa osoba.</string>
-    <string name="persona_ada">Pani Ada</string>
-    <string name="persona_ada_subject">Matematyka</string>
-    <string name="persona_leo">Pan Leo</string>
-    <string name="persona_leo_subject">Przedmioty ścisłe</string>
-    <string name="persona_mira">Pani Mira</string>
-    <string name="persona_mira_subject">Języki i humanistyka</string>
 
     <string name="panic_title">Tryb Paniki</string>
     <string name="panic_subtitle">Mało czasu? Tylko to, co najważniejsze.</string>
@@ -326,4 +320,8 @@
     <string name="home_upgrade">Ulepsz</string>
     <string name="home_plan_free_hint">Plan darmowy · dzienne limity</string>
     <string name="home_plan_paid_hint">Wszystkie funkcje odblokowane</string>
+    <string name="persona_anna">Pani Anna</string>
+    <string name="persona_anna_subject">Matematyka i przedmioty ścisłe</string>
+    <string name="persona_sarah">Pani Sarah</string>
+    <string name="persona_sarah_subject">Języki i humanistyka</string>
 </resources>

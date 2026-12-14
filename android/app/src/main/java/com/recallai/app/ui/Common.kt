@@ -68,9 +68,9 @@ fun difficultyLabel(d: Difficulty): String = stringResource(
 data class Persona(val id: String, val nameRes: Int, val subjectRes: Int, val subjectKey: String)
 
 val PERSONAS = listOf(
-    Persona("ada", R.string.persona_ada, R.string.persona_ada_subject, "math"),
-    Persona("leo", R.string.persona_leo, R.string.persona_leo_subject, "science"),
-    Persona("mira", R.string.persona_mira, R.string.persona_mira_subject, "humanities"),
+    // subjectKey must match the keys in the backend's SIMLI_FACES secret.
+    Persona("anna", R.string.persona_anna, R.string.persona_anna_subject, "stem"),
+    Persona("sarah", R.string.persona_sarah, R.string.persona_sarah_subject, "humanities"),
 )
 
 fun persona(id: String) = PERSONAS.firstOrNull { it.id == id } ?: PERSONAS.first()

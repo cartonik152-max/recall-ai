@@ -198,12 +198,6 @@
     <string name="video_not_configured">Video tutoring isn\'t set up on our server yet.</string>
     <string name="video_end">End call</string>
     <string name="video_disclosure">AI-generated video teacher. Not a real person.</string>
-    <string name="persona_ada">Ms. Ada</string>
-    <string name="persona_ada_subject">Maths</string>
-    <string name="persona_leo">Mr. Leo</string>
-    <string name="persona_leo_subject">Science</string>
-    <string name="persona_mira">Ms. Mira</string>
-    <string name="persona_mira_subject">Languages &amp; humanities</string>
 
     <!-- Panic Mode -->
     <string name="panic_title">Panic Mode</string>
@@ -345,4 +339,8 @@
     <string name="home_upgrade">Upgrade</string>
     <string name="home_plan_free_hint">Free plan · daily limits</string>
     <string name="home_plan_paid_hint">All features unlocked</string>
+    <string name="persona_anna">Ms. Anna</string>
+    <string name="persona_anna_subject">Maths &amp; science</string>
+    <string name="persona_sarah">Ms. Sarah</string>
+    <string name="persona_sarah_subject">Languages &amp; humanities</string>
 </resources>

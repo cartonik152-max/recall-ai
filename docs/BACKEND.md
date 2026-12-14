@@ -28,7 +28,7 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `PRICE_GENERATION` / `PRICE_VERIFIER` / `PRICE_FAST` | no | `"input,output"` USD per 1M tokens, used by the budget guard. Defaults are deliberately higher than observed list prices. |
 | `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
 | `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
-| `SIMLI_FACES` | yes | `math:<faceId>,science:<faceId>,humanities:<faceId>,default:<faceId>` |
+| `SIMLI_FACES` | yes | `stem:<Anna faceId>,humanities:<Sarah faceId>,default:<Anna faceId>` |
 | `PLAY_PACKAGE_NAME` | no | `com.recallai.app` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | yes | Service account with Play Console "View financial data" access |
 | `ENVIRONMENT` | no | `production` (default) or `development` |

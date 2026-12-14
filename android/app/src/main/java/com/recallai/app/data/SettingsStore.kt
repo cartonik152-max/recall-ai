@@ -28,7 +28,7 @@ data class AppSettings(
     val defaultLevel: EducationLevel = EducationLevel.HIGH_SCHOOL,
     val voiceSpeed: Float = 1.0f,
     val language: String = "pl",
-    val persona: String = "ada",
+    val persona: String = "anna",
     val completionsSinceAd: Int = 0,
     val debugPlan: String = "",
 ) {
@@ -67,7 +67,7 @@ class SettingsStore(context: Context) {
         defaultLevel = runCatching { EducationLevel.valueOf(prefs.getString("level", "HIGH_SCHOOL")!!) }.getOrDefault(EducationLevel.HIGH_SCHOOL),
         voiceSpeed = prefs.getFloat("voice_speed", 1.0f),
         language = prefs.getString("language", null) ?: "pl",
-        persona = prefs.getString("persona", "ada") ?: "ada",
+        persona = prefs.getString("persona", "anna") ?: "anna",
         completionsSinceAd = prefs.getInt("completions_since_ad", 0),
         debugPlan = prefs.getString("debug_plan", "") ?: "",
     )
