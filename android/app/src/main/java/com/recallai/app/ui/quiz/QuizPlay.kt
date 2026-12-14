@@ -174,8 +174,7 @@ class QuizPlayViewModel(private val c: AppContainer, private val quizId: String)
             at = at.copy(answers = resolved, finishedAt = System.currentTimeMillis())
             c.repo.saveAttempt(at)
             c.repo.saveEvent(StudyOps.quizEvent(q, at))
-            c.settings.recordCompletion()
-            attempt = at
+                attempt = at
             onDone(at.id)
         }
     }

@@ -39,7 +39,7 @@ import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.StudyOps
 import com.recallai.app.ui.appViewModel
-import com.recallai.app.ui.components.AdSlot
+import com.recallai.app.ads.AdAfterSession
 import com.recallai.app.ui.components.Badge
 import com.recallai.app.ui.components.Celebration
 import com.recallai.app.ui.components.ContentColumn
@@ -211,7 +211,6 @@ fun QuizResultsScreen(nav: NavController, attemptId: String) {
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    AdSlot(AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, onUpgrade = { nav.navigate(Routes.PAYWALL) })
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -220,6 +219,7 @@ fun QuizResultsScreen(nav: NavController, attemptId: String) {
             }
         }
         Celebration(trigger = total > 0 && correct.toFloat() / total >= 0.7f)
+        AdAfterSession(AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, attempt.id)
         reportingId?.let { id -> quiz.questions.firstOrNull { it.id == id }?.let { ReportDialog(quiz.id, it) { reportingId = null } } }
     }
 }

@@ -1,6 +1,7 @@
 package com.recallai.app
 
 import android.app.Application
+import com.recallai.app.ads.AdsManager
 import com.recallai.app.billing.BillingManager
 import com.recallai.app.data.MaterialReader
 import com.recallai.app.data.RecallApi
@@ -25,6 +26,7 @@ class AppContainer(val app: Application) {
     val billing = BillingManager(app, scope)
     val api = RecallApi(BuildConfig.API_BASE_URL, { settings.installId }, { billing.activePurchaseToken })
     val materials = MaterialReader(app)
+    val ads = AdsManager(app, settings, scope)
 
     /**
      * Plan shown in the UI. Debug builds can simulate a plan for screen testing; the server still

@@ -32,12 +32,9 @@ import com.recallai.core.ads.StudyContext
 fun AdSlot(placement: AdPlacement, context: StudyContext, onUpgrade: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalContainer.current
     val plan by c.plan.collectAsStateWithLifecycle()
-    // Decide once when the slot appears, so the card doesn't vanish when the counter resets.
-    val show = remember(plan) {
-        AdPolicy.canShow(plan, placement, context, c.settings.settings.value.completionsSinceAd, adsPermittedForUser = true)
-    }
+    // Recall's own upgrade card (Library only). Real ads are full-screen, see ads/AdsManager.kt.
+    val show = remember(plan) { placement == AdPlacement.LIBRARY && AdPolicy.canShow(plan, placement, context, 0, adsPermittedForUser = true) }
     if (!show) return
-    LaunchedEffect(Unit) { if (placement != AdPlacement.LIBRARY) c.settings.resetAdCounter() }
     RecallCard(modifier, color = RecallColors.Secondary, onClick = onUpgrade) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText, 40.dp)

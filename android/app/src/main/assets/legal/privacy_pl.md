@@ -29,5 +29,9 @@ WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Przed publikacją m
 - Dostęp, usunięcie, sprzeciw i skarga do organu nadzorczego (w Polsce: Prezes UODO). Kontakt: [e-mail].
 - Dzieci: rodzice lub opiekunowie mogą wykonywać te prawa w imieniu dziecka.
 
-## Analityka i reklamy
-- Ta wersja nie zawiera zewnętrznych narzędzi analitycznych ani reklamowych. Plan darmowy pokazuje po niektórych sesjach własną kartę Recall zachęcającą do zmiany planu.
+## Reklamy
+- Aplikacja nie zawiera narzędzi analitycznych.
+- W planie darmowym Google AdMob wyświetla maksymalnie 4 reklamy pełnoekranowe dziennie, wyłącznie po ukończonym quizie lub sesji fiszek — nigdy podczas nauki, rozmowy z Nauczycielem AI ani w Trybie Paniki, i nigdy w planach Pro i Ultra.
+- Reklamy są ograniczone do treści dla wszystkich (G). Osoby poniżej 16 lat otrzymują reklamy niespersonalizowane; dzieci poniżej 13 lat są oznaczane jako odbiorcy dziecięcy. Recall nie korzysta z identyfikatora reklamowego.
+- W UE przed wyświetleniem reklam prosimy o zgodę w formularzu zgody Google.
+- Google AdMob przetwarza dane, takie jak adres IP urządzenia i interakcje z reklamami, zgodnie z własnymi zasadami Google: [prawnik potwierdzi treść i link].

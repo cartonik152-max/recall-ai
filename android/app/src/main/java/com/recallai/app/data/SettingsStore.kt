@@ -29,7 +29,8 @@ data class AppSettings(
     val voiceSpeed: Float = 1.0f,
     val language: String = "pl",
     val persona: String = "anna",
-    val completionsSinceAd: Int = 0,
+    val adsDay: String = "",
+    val adsShownOnDay: Int = 0,
     val debugPlan: String = "",
 ) {
     /**
@@ -68,7 +69,8 @@ class SettingsStore(context: Context) {
         voiceSpeed = prefs.getFloat("voice_speed", 1.0f),
         language = prefs.getString("language", null) ?: "pl",
         persona = prefs.getString("persona", "anna") ?: "anna",
-        completionsSinceAd = prefs.getInt("completions_since_ad", 0),
+        adsDay = prefs.getString("ads_day", "") ?: "",
+        adsShownOnDay = prefs.getInt("ads_shown", 0),
         debugPlan = prefs.getString("debug_plan", "") ?: "",
     )
 
@@ -88,8 +90,9 @@ class SettingsStore(context: Context) {
     fun setVoiceSpeed(v: Float) = update { putFloat("voice_speed", v.coerceIn(0.6f, 1.4f)) }
     fun setPersona(id: String) = update { putString("persona", id) }
     fun setDebugPlan(v: String) = update { putString("debug_plan", v) }
-    fun recordCompletion() = update { putInt("completions_since_ad", prefs.getInt("completions_since_ad", 0) + 1) }
-    fun resetAdCounter() = update { putInt("completions_since_ad", 0) }
+    /** Full-screen ads shown on [day] (yyyy-MM-dd, device time zone). */
+    fun adsShownOn(day: String): Int = if (_settings.value.adsDay == day) _settings.value.adsShownOnDay else 0
+    fun recordAdShown(day: String) = update { putString("ads_day", day); putInt("ads_shown", adsShownOn(day) + 1) }
 
     /** Recall is made for Polish students: Polish unless the student picks English. */
     fun setLanguage(tag: String) {
@@ -109,6 +112,6 @@ class SettingsStore(context: Context) {
 
     /** Clears study settings but keeps legal acceptance records (they're needed as evidence). */
     fun resetAfterDataDeletion() = update {
-        remove("install_id"); remove("completions_since_ad"); remove("persona")
+        remove("install_id"); remove("persona")
     }
 }

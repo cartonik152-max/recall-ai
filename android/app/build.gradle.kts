@@ -34,6 +34,9 @@ android {
         versionName = "0.1.0"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
         buildConfigField("String", "TERMS_VERSION", "\"2026-12-14\"")
+        // AdMob (not secrets). Debug builds use Google's official TEST ad unit so no real ads are clicked by accident.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3788270008299237~7973346324"
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3788270008299237/6991437148\"")
     }
 
     signingConfigs {
@@ -55,6 +58,7 @@ android {
             if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
@@ -111,6 +115,8 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.mlkit.text)
     implementation(libs.androidx.webkit)
+    implementation(libs.play.ads)
+    implementation(libs.ump)
 
     debugImplementation(libs.compose.ui.tooling)
 

@@ -27,6 +27,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        val c = (application as RecallApplication).container
+        // Ads (and the EU consent form) only after onboarding, so the age band is known.
+        if (c.settings.settings.value.onboardingDone(BuildConfig.TERMS_VERSION)) c.ads.initialize(this)
+    }
+
     override fun onResume() {
         super.onResume()
         // Picks up purchases made or cancelled outside the app.

@@ -29,5 +29,9 @@ DRAFT FOR LEGAL REVIEW — version 2026-12-14. Must be completed and approved by
 - Access, deletion, objection and complaint to your data protection authority (in Poland: UODO). Contact: [e-mail].
 - Children: parents or guardians can exercise these rights for their child.
 
-## Analytics and ads
-- No third-party analytics or advertising SDKs are included in this version. The free plan shows Recall's own upgrade card after some study sessions.
+## Ads
+- No analytics SDKs are included.
+- On the free plan, Google AdMob shows up to 4 full-screen ads a day, only after a finished quiz or flashcard session — never while studying, in the AI Teacher or in Panic Mode, and never on Pro or Ultra.
+- Ads are limited to general-audience (G) content. Students under 16 get non-personalised ads; under-13s are flagged as child-directed. Recall does not use the advertising ID.
+- In the EU you are asked for consent through Google's consent form before any ad is requested.
+- Google AdMob processes data such as the device's IP address and ad interactions under Google's own policies: [lawyer to confirm wording and link].

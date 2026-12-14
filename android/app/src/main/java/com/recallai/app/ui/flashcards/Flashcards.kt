@@ -55,7 +55,7 @@ import com.recallai.app.ui.MaterialInput
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.StudyOps
 import com.recallai.app.ui.appViewModel
-import com.recallai.app.ui.components.AdSlot
+import com.recallai.app.ads.AdAfterSession
 import com.recallai.app.ui.components.Celebration
 import com.recallai.app.ui.components.ChoiceRow
 import com.recallai.app.ui.components.ContentColumn
@@ -218,7 +218,6 @@ class ReviewViewModel(private val c: AppContainer, private val deckId: String, p
                 startedAt = startedAt, activeSeconds = activeSeconds, cardsReviewed = s.knownCount + s.notYetCount, conceptResults = results.toList(), refId = d.id,
             ),
         )
-        c.settings.recordCompletion()
     }
 }
 
@@ -313,10 +312,10 @@ private fun SessionSummary(nav: NavController, deck: Deck, session: ReviewSessio
                 Spacer(Modifier.height(10.dp))
                 SecondaryButton(stringResource(R.string.cards_practice_all), { nav.navigate(Routes.cardsReview(deck.id, all = true)) { popUpTo(Routes.CARDS_REVIEW) { inclusive = true } } }, icon = RecallIcons.Retry)
                 Spacer(Modifier.height(16.dp))
-                AdSlot(AdPlacement.AFTER_FLASHCARDS, StudyContext.FLASHCARD_SUMMARY, onUpgrade = { nav.navigate(Routes.PAYWALL) })
             }
         }
         Celebration(trigger = session.knownCount > 0 && session.notYetCount == 0)
+        AdAfterSession(AdPlacement.AFTER_FLASHCARDS, StudyContext.FLASHCARD_SUMMARY, "cards-" + deck.id + "-" + session.hashCode())
     }
 }
 

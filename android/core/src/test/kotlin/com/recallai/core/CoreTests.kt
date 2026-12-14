@@ -291,12 +291,14 @@ class EntitlementAndAdTests {
 
     @Test fun adsNeverInterruptLearning() {
         for (ctx in listOf(StudyContext.QUIZ_IN_PROGRESS, StudyContext.FLASHCARDS_IN_PROGRESS, StudyContext.TEACHER, StudyContext.PANIC_MODE)) {
-            for (p in AdPlacement.entries) assertFalse(AdPolicy.canShow(Plan.FREE, p, ctx, 10, true))
+            for (p in AdPlacement.entries) assertFalse(AdPolicy.canShow(Plan.FREE, p, ctx, 0, true))
         }
-        assertTrue(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 2, true))
-        assertFalse(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 1, true))
-        assertFalse(AdPolicy.canShow(Plan.PRO, AdPlacement.LIBRARY, StudyContext.LIBRARY, 10, true))
-        assertFalse(AdPolicy.canShow(Plan.ULTRA, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 10, true))
-        assertFalse(AdPolicy.canShow(Plan.FREE, AdPlacement.LIBRARY, StudyContext.LIBRARY, 10, adsPermittedForUser = false))
+        assertTrue(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 0, true))
+        assertTrue(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_FLASHCARDS, StudyContext.FLASHCARD_SUMMARY, 3, true, roll = 0.99)) // 100% chance
+        assertFalse(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 4, true)) // daily cap of 4
+        assertFalse(AdPolicy.canShow(Plan.PRO, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 0, true))
+        assertFalse(AdPolicy.canShow(Plan.ULTRA, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 0, true))
+        assertFalse(AdPolicy.canShow(Plan.FREE, AdPlacement.AFTER_QUIZ, StudyContext.QUIZ_RESULTS, 0, adsPermittedForUser = false))
+        assertTrue(AdPolicy.canShow(Plan.FREE, AdPlacement.LIBRARY, StudyContext.LIBRARY, 10, true)) // own upgrade card, not capped
     }
 }

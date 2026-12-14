@@ -1,15 +1,26 @@
 # Advertising
 
-Rules (enforced by `core/ads/AdPolicy.kt`, unit-tested):
-- Only three placements: after a quiz, after a flashcard session, a discreet Library card.
-- Never during quizzes, active flashcard sessions, AI tutoring or Panic Mode (Panic screens contain no ad slot at all).
-- Never for Pro or Ultra.
-- Frequency cap: at most one completion-screen ad every 2 completions.
+Google AdMob is integrated (`android/app/src/main/java/com/recallai/app/ads/AdsManager.kt`).
 
-Current build: **no ad SDK**. The slot shows Recall's own upgrade card. Revenue from ads is therefore zero; don't assume otherwise.
+| | |
+|---|---|
+| AdMob app | Recall AI — `ca-app-pub-3788270008299237~7973346324` |
+| Interstitial unit | "After study session" — `ca-app-pub-3788270008299237/6991437148` |
+| Debug builds | Google's official test unit `ca-app-pub-3940256099942544/1033173712` |
 
-To add real ads later:
-1. Use a Google Play Families self-certified SDK (e.g. AdMob) configured for child-directed treatment / under-age-of-consent requests and `G`-rated content only.
-2. Integrate Google's User Messaging Platform for EEA consent; serve non-personalised ads to minors.
-3. Re-check the Play Families Policy and update the Data safety form and privacy policy.
-4. Render the SDK's native/banner ad inside `AdSlot` only when `AdPolicy.canShow(...)` is true; keep the `AD_ID` permission removed for child audiences.
+Rules (`core/ads/AdPolicy.kt`, unit-tested):
+- One full-screen ad after a finished quiz or flashcard session, 100% chance (`SHOW_CHANCE`), at most 4 a day (`MAX_INTERSTITIALS_PER_DAY`).
+- Never during studying, the AI Teacher or Panic Mode; never for Pro or Ultra; never twice for the same session.
+- The Library shows Recall's own upgrade card (not an ad network ad).
+
+Child-safety configuration:
+- EU consent via Google's User Messaging Platform before any ad request; age band passed as "under age of consent" for everyone not confirmed adult.
+- Max content rating G; under-13s tagged child-directed; advertising ID permission removed from the manifest.
+- AdMob is a Google Play Families self-certified ads SDK.
+
+Before real ads serve:
+1. Publish the app on Google Play and link the store listing to the AdMob app (AdMob → Apps → Recall AI → App settings).
+2. Complete AdMob's app review; set up payments in AdMob.
+3. Add an `app-ads.txt` file to your developer website.
+4. In AdMob → Privacy & messaging, create the GDPR consent message for the app (the app shows it automatically).
+5. Never click your own live ads — use the debug build (test ads) for testing.

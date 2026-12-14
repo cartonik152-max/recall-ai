@@ -47,7 +47,7 @@ White/off-white background, muted yellow and green palette exactly as specified,
 - Plans/quotas live in one table shared by app (`Entitlements.kt`) and server (`entitlements.ts`). All quotas are finite; nothing is "unlimited AI".
 - Google Play Billing Library 8: product `recall_pro` (base plans `pro-monthly`, `pro-yearly`) and `recall_ultra` (`ultra-monthly`); prices are always shown from Google Play, never hard-coded; acknowledgement; upgrade/downgrade with proration; manage-subscription deep link. **No Ultra annual price exists anywhere.**
 - The server never trusts the app's plan: it verifies the purchase token with the Play Developer API (subscriptionsv2) using a service account; without credentials everyone is Free. A debug-only plan simulator exists for screen testing.
-- Ads: `AdPolicy` allows only after-quiz, after-flashcards and Library placements, never during studying/teacher/Panic, never for Pro/Ultra, with a frequency cap. **No ad SDK is bundled**; the slot shows Recall's own upgrade card (see `docs/ADS.md`).
+- Ads: Google AdMob full-screen ads after a finished quiz/flashcard session (100% chance, max 4/day), never during studying/teacher/Panic, never for Pro/Ultra; EU consent (UMP), G-rated, non-personalised for minors, child-directed for under-13s (see `docs/ADS.md`). Real ads require a published, AdMob-linked Play listing; debug builds use test ads.
 
 ### Privacy and safety
 No accounts; data stored locally with atomic writes; backups excluded; only an age band is stored (no birthday/name/email); random install ID for quotas; photos/PDFs OCR'd on-device; voice handled by the phone's speech services; learning memory sends concept names only and can be switched off; versioned, timestamped, unchecked-by-default terms/privacy acceptance; parental-consent step for under-16s gating AI features; offline studying always available; HTTPS-only release network config; `AD_ID` permission removed; no analytics SDKs.
@@ -72,7 +72,7 @@ No accounts; data stored locally with atomic writes; backups excluded; only an a
 6. **Voice uses Android's built-in speech services** rather than Whisper/Piper. Quality and offline availability vary by device; some devices send audio to the speech provider (Google). This must be disclosed accurately (privacy policy marks it TO VERIFY).
 7. **Interrupting the voice teacher** works by tapping; continuous barge-in (talking over it) is not implemented.
 8. **Text extraction from PDFs uses OCR** on rendered pages (max 20 pages) rather than embedded text; slower and less exact for long text PDFs.
-9. **Ad SDK not integrated** (house card only). Real ads need AdMob (or another Families-certified SDK), UMP consent, and child-directed settings.
+9. **AdMob integrated but not yet seen on a device.** Verify test ads, the EU consent form and the 4/day cap on a phone; real ads only after the Play listing is linked in AdMob.
 10. **Teacher chats** are saved locally but there is no chat history screen yet.
 11. Instrumented UI tests are not included; only JVM tests.
 
