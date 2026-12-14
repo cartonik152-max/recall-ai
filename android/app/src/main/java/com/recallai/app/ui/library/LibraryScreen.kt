@@ -85,7 +85,7 @@ fun LibraryScreen(nav: NavController) {
             ScreenHeader(stringResource(R.string.library_title))
             LazyColumn(Modifier.fillMaxSize(), state = rememberLazyListState(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 item {
-                    Column(Modifier.widthIn(max = 720.dp)) {
+                    Column(Modifier.widthIn(max = 560.dp)) {
                         RecallTextField(query, { query = it }, stringResource(R.string.library_search), maxLength = 80)
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,7 +102,7 @@ fun LibraryScreen(nav: NavController) {
                 if (items.isEmpty()) item { EmptyState(RecallIcons.Library, stringResource(R.string.library_empty)) }
                 else if (visible.isEmpty()) item { EmptyState(RecallIcons.Search, stringResource(R.string.library_no_results)) }
                 items(visible, key = { it.kind.name + it.id }) { item ->
-                    LibraryRow(item, data, Modifier.widthIn(max = 720.dp), onOpen = {
+                    LibraryRow(item, data, Modifier.widthIn(max = 560.dp), onOpen = {
                         when (item.kind) {
                             LibraryKind.QUIZ -> nav.navigate(Routes.quizPlay(item.id))
                             LibraryKind.DECK -> nav.navigate(Routes.cardsReview(item.id, all = false))
@@ -110,7 +110,7 @@ fun LibraryScreen(nav: NavController) {
                         }
                     }, onRename = { renaming = item }, onDelete = { deleting = item }, onEdit = { nav.navigate(Routes.cardsEdit(item.id)) })
                 }
-                item { Box(Modifier.widthIn(max = 720.dp).padding(top = 8.dp)) { AdSlot(AdPlacement.LIBRARY, StudyContext.LIBRARY, onUpgrade = { nav.navigate(Routes.PAYWALL) }) } }
+                item { Box(Modifier.widthIn(max = 560.dp).padding(top = 8.dp)) { AdSlot(AdPlacement.LIBRARY, StudyContext.LIBRARY, onUpgrade = { nav.navigate(Routes.PAYWALL) }) } }
             }
         }
     }

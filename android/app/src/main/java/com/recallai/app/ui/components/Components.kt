@@ -240,7 +240,7 @@ fun Modifier.bottomBar(): Modifier = this
 @Composable
 fun ContentColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier.widthIn(max = 720.dp).fillMaxWidth(), content = content)
+        Column(modifier.widthIn(max = 560.dp).fillMaxWidth(), content = content)
     }
 }
 

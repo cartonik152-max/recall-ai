@@ -37,6 +37,7 @@ class ScreenshotTour {
     private fun shot(name: String) {
         rule.waitForIdle()
         Thread.sleep(700)
+        dismissSystemDialogs()
         val dir = File(instr.targetContext.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
         UiDevice.getInstance(instr).takeScreenshot(File(dir, "$name.png"))
     }
@@ -45,9 +46,18 @@ class ScreenshotTour {
         rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
     }
 
-    private fun tapTag(tag: String) = rule.onNodeWithTag(tag).performClick()
+    private fun tapTag(tag: String) { dismissSystemDialogs(); rule.onNodeWithTag(tag).performClick() }
 
-    private fun back() { UiDevice.getInstance(instr).pressBack(); rule.waitForIdle() }
+    private fun back() { dismissSystemDialogs(); UiDevice.getInstance(instr).pressBack(); rule.waitForIdle() }
+
+    /** The CI emulator sometimes shows "<app> isn't responding" for the launcher; tap "Wait". */
+    private fun dismissSystemDialogs() {
+        val device = UiDevice.getInstance(instr)
+        repeat(3) {
+            val wait = device.findObject(androidx.test.uiautomator.By.text("Wait")) ?: return
+            wait.click(); device.waitForIdle()
+        }
+    }
 
     @Test
     fun a_onboarding() {
