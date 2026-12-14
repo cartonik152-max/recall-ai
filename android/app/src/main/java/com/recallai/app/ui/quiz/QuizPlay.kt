@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
@@ -230,7 +233,7 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
 
         Column(Modifier.fillMaxSize()) {
             // Header: close · "3 / 10" · progress line
-            Column(Modifier.fillMaxWidth().statusBarsPadding().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp).padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().statusBarsPadding().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 440.dp).padding(horizontal = 16.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ confirmExit = true }) { Icon(RecallIcons.Close, stringResource(R.string.action_close), tint = RecallColors.TextSecondary) }
                     Text("${vm.index + 1} / ${vm.total}", style = MaterialTheme.typography.titleMedium, color = RecallColors.Text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
@@ -248,18 +251,18 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                 val live = shownIndex == vm.index
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()
-                        .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+                        .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 440.dp).padding(horizontal = 28.dp, vertical = 16.dp),
                 ) {
                     // Question card
-                    RecallCard(Modifier.fillMaxWidth().heightIn(min = 150.dp).appear(0), padding = 22.dp) {
+                    RecallCard(Modifier.fillMaxWidth().appear(0), padding = 18.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.quiz_label_question).uppercase(), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, modifier = Modifier.weight(1f))
                             if (quiz.groundedInMaterial) Badge(stringResource(R.string.quiz_grounded), RecallColors.SoftGreen, RecallColors.GreenText)
                         }
-                        Spacer(Modifier.height(14.dp))
-                        Text(shown.prompt, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 29.sp), color = RecallColors.Text)
+                        Spacer(Modifier.height(8.dp))
+                        Text(shown.prompt, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 25.sp), color = RecallColors.Text)
                     }
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(18.dp))
                     Text(
                         stringResource(if (shown.type == QuestionType.MULTIPLE_CHOICE) R.string.quiz_choose_answer else R.string.quiz_type_answer),
                         style = MaterialTheme.typography.labelMedium, color = RecallColors.TextSecondary,
@@ -267,16 +270,16 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                     Spacer(Modifier.height(10.dp))
                     if (shown.type == QuestionType.MULTIPLE_CHOICE) {
                         BoxWithConstraints {
-                            val cols = if (maxWidth >= 560.dp) 2 else 1
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val cols = if (shown.options.all { it.length <= 22 } || maxWidth >= 560.dp) 2 else 1
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 shown.options.withIndex().chunked(cols).forEach { row ->
-                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         row.forEach { (i, opt) ->
                                             AnswerTile(
                                                 text = opt, selected = live && vm.selected == i,
                                                 reveal = live && revealed && !exam, isCorrect = i == shown.correctIndex,
                                                 enabled = live && vm.phase == Phase.ANSWERING,
-                                                modifier = Modifier.weight(1f).appear(1 + i),
+                                                modifier = Modifier.weight(1f).fillMaxHeight().appear(1 + i),
                                             ) {
                                                 vm.selected = i
                                                 // Learn mode: one tap answers (like Quizlet). Exam mode: pick, then "Next".
@@ -302,11 +305,11 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                     enter = if (reduced) fadeIn(tween(0)) else slideInVertically(tween(280)) { it } + fadeIn(tween(200)),
                     exit = fadeOut(tween(120)),
                 ) { FeedbackBanner(vm, onReport = { reporting = true }, onContinue = { if (vm.isLast) finish() else vm.advance() }) }
-                if (!revealed) Column(Modifier.padding(20.dp)) {
+                if (!revealed) Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val needsButton = exam || q.type == QuestionType.SHORT_ANSWER || vm.phase == Phase.CHECKING
                     if (needsButton) PrimaryButton(
                         stringResource(when { vm.phase == Phase.CHECKING -> R.string.quiz_checking; exam && vm.isLast -> R.string.quiz_finish; exam -> R.string.quiz_next; else -> R.string.quiz_check }),
-                        check, enabled = vm.canCheck && vm.phase == Phase.ANSWERING, loading = vm.phase == Phase.CHECKING,
+                        check, Modifier.widthIn(max = 240.dp), enabled = vm.canCheck && vm.phase == Phase.ANSWERING, loading = vm.phase == Phase.CHECKING,
                     )
                 }
             }
@@ -336,18 +339,18 @@ private fun AnswerTile(text: String, selected: Boolean, reveal: Boolean, isCorre
     }
     val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.Yellow; else -> RecallColors.Border }, tween(200), label = "tileBorder")
     val bg by animateColorAsState(when (state) { 2 -> RecallColors.SoftGreen; 3 -> RecallColors.SoftCoral; 1 -> RecallColors.SoftYellow.copy(alpha = 0.6f); else -> RecallColors.Card }, tween(200), label = "tileBg")
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
     val motion = when (state) { 3 -> Modifier.shakeOnChange(state); 2 -> Modifier.popOnChange(if (reveal) state else null); else -> Modifier }
     Row(
-        modifier.then(motion).heightIn(min = 64.dp).clip(shape).background(bg).border(2.dp, border, shape)
+        modifier.then(motion).heightIn(min = 50.dp).clip(shape).background(bg).border(1.5.dp, border, shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = RecallColors.Text, modifier = Modifier.weight(1f))
-        if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(22.dp))
-        if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(22.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
+        if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
+        if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -359,18 +362,21 @@ private fun FeedbackBanner(vm: QuizPlayViewModel, onReport: () -> Unit, onContin
     val selfGrade = vm.phase == Phase.SELF_GRADE
     val (bg, fg) = if (selfGrade) RecallColors.SoftYellow to RecallColors.YellowText else verdictColors(a.verdict)
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(bg)
-            .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 20.dp)
+        Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 440.dp)
+            .padding(horizontal = 20.dp, vertical = 14.dp)
+            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+            .clip(RoundedCornerShape(20.dp)).background(bg)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(34.dp).clip(CircleShape).background(RecallColors.Card), contentAlignment = Alignment.Center) {
-                Icon(if (a.verdict == Verdict.CORRECT) RecallIcons.Check else if (selfGrade) RecallIcons.Bulb else RecallIcons.Cross, null, tint = fg, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(28.dp).clip(CircleShape).background(RecallColors.Card), contentAlignment = Alignment.Center) {
+                Icon(if (a.verdict == Verdict.CORRECT) RecallIcons.Check else if (selfGrade) RecallIcons.Bulb else RecallIcons.Cross, null, tint = fg, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(10.dp))
             Text(
                 stringResource(when { selfGrade -> R.string.quiz_unverified_title; a.verdict == Verdict.CORRECT -> R.string.quiz_correct; else -> R.string.quiz_incorrect }),
-                style = MaterialTheme.typography.titleLarge, color = fg, modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f),
             )
             IconButton(onReport) { Icon(RecallIcons.Flag, stringResource(R.string.quiz_report), tint = fg.copy(alpha = 0.7f), modifier = Modifier.size(20.dp)) }
         }
@@ -379,13 +385,14 @@ private fun FeedbackBanner(vm: QuizPlayViewModel, onReport: () -> Unit, onContin
             Text(stringResource(R.string.quiz_correct_answer, q.displayAnswer()), style = MaterialTheme.typography.titleSmall, color = RecallColors.Text, modifier = Modifier.padding(top = 8.dp))
         }
         if (a.feedback.isNotBlank()) Text(a.feedback, style = MaterialTheme.typography.bodyMedium, color = RecallColors.Text, modifier = Modifier.padding(top = 6.dp))
-        if (q.explanation.isNotBlank()) Text(q.explanation, style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary, modifier = Modifier.padding(top = 6.dp), maxLines = 5)
-        Spacer(Modifier.height(14.dp))
+        if (q.explanation.isNotBlank()) Text(q.explanation, style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary, modifier = Modifier.padding(top = 4.dp), maxLines = 4)
+        Spacer(Modifier.height(12.dp))
         if (selfGrade) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(stringResource(R.string.quiz_self_wrong), { vm.selfGrade(false) }, Modifier.weight(1f))
             PrimaryButton(stringResource(R.string.quiz_self_right), { vm.selfGrade(true) }, Modifier.weight(1f))
         } else PrimaryButton(
             stringResource(if (vm.isLast) R.string.quiz_finish else R.string.action_continue), onContinue,
+            Modifier.align(Alignment.End).widthIn(max = 170.dp),
             color = if (a.verdict == Verdict.CORRECT) RecallColors.DeepGreen else RecallColors.CoralText,
         )
     }

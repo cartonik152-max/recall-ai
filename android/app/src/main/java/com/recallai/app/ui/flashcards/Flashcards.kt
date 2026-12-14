@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
@@ -263,9 +264,10 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
             val card = session.current ?: return@Column
             val done = vm.totalInSession - session.remaining
             Column(
-                Modifier.weight(1f).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 560.dp).padding(horizontal = 20.dp),
+                Modifier.weight(1f).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 400.dp).padding(horizontal = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CountPill(session.notYetCount, RecallColors.SoftCoral, RecallColors.CoralText)
                     Text("${(done + 1).coerceAtMost(vm.totalInSession)} / ${vm.totalInSession}", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
@@ -282,7 +284,7 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                         if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                         else (scaleIn(tween(260), initialScale = 0.92f) + fadeIn(tween(260))) togetherWith fadeOut(tween(120))
                     },
-                    modifier = Modifier.weight(1f).heightIn(max = 520.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().wrapContentHeight(Alignment.CenterVertically).height(250.dp),
                     label = "card",
                 ) { shown ->
                     SwipeCard(
@@ -292,14 +294,30 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                         onSwiped = { known -> haptics(!known); vm.answer(known) },
                     )
                 }
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.cards_swipe_hint), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary, textAlign = TextAlign.Center)
-            }
-            Row(Modifier.bottomBar().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecondaryButton(stringResource(R.string.cards_not_yet), { haptics(true); vm.answer(false) }, Modifier.weight(1f), icon = RecallIcons.Cross)
-                PrimaryButton(stringResource(R.string.cards_known), { vm.answer(true) }, Modifier.weight(1f), icon = RecallIcons.Check)
+                Text(stringResource(R.string.cards_swipe_hint), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(18.dp))
+                // Two round answer buttons, like Quizlet's ✕ / ✓.
+                Row(horizontalArrangement = Arrangement.spacedBy(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RoundAnswer(RecallIcons.Cross, stringResource(R.string.cards_not_yet), RecallColors.Card, RecallColors.CoralText, RecallColors.Coral) { haptics(true); vm.answer(false) }
+                    RoundAnswer(RecallIcons.Check, stringResource(R.string.cards_known), RecallColors.DeepGreen, androidx.compose.ui.graphics.Color.White, RecallColors.DeepGreen) { haptics(false); vm.answer(true) }
+                }
+                Spacer(Modifier.navigationBarsPadding().height(28.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun RoundAnswer(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, bg: Color, fg: Color, border: Color, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(58.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
+                .border(1.5.dp, border, androidx.compose.foundation.shape.CircleShape)
+                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, label, tint = fg, modifier = Modifier.size(24.dp)) }
+        Spacer(Modifier.height(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)
     }
 }
 
@@ -321,7 +339,7 @@ private fun SwipeCard(card: Flashcard, flipped: Boolean, onFlip: () -> Unit, onS
     val offset = remember(card.id) { Animatable(0f) }
     val rotation by animateFloatAsState(if (flipped) 180f else 0f, tween(if (reduced) 0 else 420), label = "flip")
     val showBack = rotation > 90f
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val width = constraints.maxWidth.toFloat()
         val threshold = width * 0.28f
@@ -350,7 +368,7 @@ private fun SwipeCard(card: Flashcard, flipped: Boolean, onFlip: () -> Unit, onS
                     ) { change, amount -> change.consume(); scope.launch { offset.snapTo(offset.value + amount) } }
                 }
                 .graphicsLayer { rotationY = rotation; cameraDistance = 14f * density }
-                .shadow(14.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                .shadow(8.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
                 .clip(shape)
                 .background(RecallColors.Card)
                 .border(if (outline == RecallColors.Border) 1.dp else 3.dp, outline, shape)
@@ -358,15 +376,15 @@ private fun SwipeCard(card: Flashcard, flipped: Boolean, onFlip: () -> Unit, onS
                 .clickable(role = Role.Button, onClick = onFlip)
                 .semantics { contentDescription = if (showBack) card.back else card.front },
         ) {
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationY = if (showBack) 180f else 0f }.padding(24.dp)) {
+            Box(Modifier.fillMaxSize().graphicsLayer { rotationY = if (showBack) 180f else 0f }.padding(18.dp)) {
                 Text(
                     stringResource(if (showBack) R.string.cards_definition else R.string.cards_term).uppercase(),
                     style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, modifier = Modifier.align(Alignment.TopStart),
                 )
                 Text(
                     if (showBack) card.back else card.front,
-                    style = if (showBack) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 30.sp)
-                    else MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp, lineHeight = 38.sp),
+                    style = if (showBack) MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 24.sp)
+                    else MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, lineHeight = 30.sp),
                     color = RecallColors.Text,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center),
