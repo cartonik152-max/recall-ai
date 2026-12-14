@@ -1,0 +1,68 @@
+# Backend setup
+
+The backend is one Web-standard `fetch` handler (`backend/src/index.ts`). It holds every provider key; the Android app only knows the backend URL.
+
+## Endpoints (all JSON, all require header `x-install-id: <uuid>`, except health)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/v1/health` | Liveness + which services are configured |
+| GET | `/v1/account` | Verified plan, limits and today's usage |
+| POST | `/v1/quiz` | Generate a verified quiz |
+| POST | `/v1/flashcards` | Generate verified flashcards |
+| POST | `/v1/panic` | Generate a Panic Mode revision sheet + one final question |
+| POST | `/v1/grade` | Semantic grading of a short answer |
+| POST | `/v1/teacher` | AI Teacher reply (text / voice / video modes) |
+| POST | `/v1/report` | Re-check a reported question; returns a correction if confirmed |
+| POST | `/v1/video/session` | Ultra: short-lived Simli session token + ICE servers |
+
+Optional header `x-purchase-token` carries the Google Play subscription token; the server verifies it itself.
+
+## Configuration
+
+| Variable | Secret? | Meaning |
+|---|---|---|
+| `GROQ_API_KEY` | yes | Groq API key (OpenAI-compatible endpoint) |
+| `GENERATION_MODEL` / `VERIFIER_MODEL` / `FAST_MODEL` | no | Defaults `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `openai/gpt-oss-20b`. A verifier from a different model family is preferable when available. |
+| `MODERATION_MODEL` | no | Optional classifier for teacher messages (keyword crisis screen always runs) |
+| `PRICE_GENERATION` / `PRICE_VERIFIER` / `PRICE_FAST` | no | `"input,output"` USD per 1M tokens, used by the budget guard. Defaults are deliberately higher than observed list prices. |
+| `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
+| `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
+| `SIMLI_FACES` | yes | `math:<faceId>,science:<faceId>,humanities:<faceId>,default:<faceId>` |
+| `PLAY_PACKAGE_NAME` | no | `com.recallai.app` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | yes | Service account with Play Console "View financial data" access |
+| `ENVIRONMENT` | no | `production` (default) or `development` |
+| `DEV_PLAN_OVERRIDE` | no | Development only: treat every caller as FREE/PRO/ULTRA. Ignored in production. |
+| `RECALL_KV` | binding | Cloudflare KV namespace for counters, cache and reports |
+
+## Run locally
+
+```bash
+cd backend
+npm ci
+npm test            # 18 tests, fake upstream, no network
+GROQ_API_KEY=gsk_... ENVIRONMENT=development npm run dev
+curl localhost:8787/v1/health
+```
+Android emulator: `recall.apiBaseUrl=http://10.0.2.2:8787` in `android/local.properties` (debug builds allow cleartext only to 10.0.2.2/localhost).
+
+## Deploy to Cloudflare Workers
+
+```bash
+cd backend
+npx wrangler login
+npx wrangler kv namespace create RECALL_KV      # paste id into wrangler.toml
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put SIMLI_API_KEY            # optional
+npx wrangler secret put SIMLI_FACES              # optional
+npx wrangler secret put PLAY_SERVICE_ACCOUNT_JSON
+npx wrangler deploy
+```
+Then set the repository variable `RECALL_API_BASE_URL` (https) so CI/release builds point to it.
+
+## Security notes
+- Keys never leave the server; the app has no secrets.
+- Body size limit 200 kB; strict input schemas; per-IP and per-install rate limits; per-plan daily quotas; global budget guard; 20–60 s model timeouts with one retry; friendly error codes only (no stack traces to clients).
+- Generic content is cached only when the request contains no student material and no personal weaknesses.
+- Reports are stored without any user identifier for 90 days.
+- Recommended before launch: Play Integrity attestation, Durable Object counters, log redaction review.

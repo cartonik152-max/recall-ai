@@ -1,0 +1,29 @@
+# Items flagged for qualified professional review
+
+Recall is intended for students including minors. The app was built privacy-first, but **none of this has been reviewed by a lawyer.** Each item below needs a decision before release.
+
+## Age, consent and children
+1. **Age of digital consent per launch country.** Poland uses 16 (GDPR Art. 8). The app currently requires parental consent for the AI features for everyone under 16 in every country (safe default). Confirm per-country thresholds and the lawful basis for AI processing (consent vs. contract).
+2. **Verifiable parental consent.** The app records an on-device "I am the parent or guardian" confirmation with timestamp and terms version. This is very likely insufficient on its own (e.g. COPPA if US users under 13 are possible). Decide on a mechanism or restrict regions.
+3. **Provider age restrictions.** Check Groq's and Simli's terms for minimum user age / restrictions on use by minors, and whether a DPA with no-training and zero-retention options is available.
+4. **Google Play Families Policy** and target-audience declaration.
+
+## Privacy
+5. Complete the privacy policy (`android/app/src/main/assets/legal/privacy_*.md`): controller identity, processors, regions, transfers outside the EEA, retention, legal bases, DPO if required.
+6. Android speech recognition may send audio to the device's speech provider; confirm and disclose accurately.
+7. Data safety form in Play Console.
+8. DPIA (likely required: children + AI).
+
+## Consumer, subscription and AI law
+9. EU consumer rules for digital content and subscriptions (withdrawal right waiver at purchase, cancellation, price display incl. VAT) — Play handles checkout, but terms must be correct.
+10. EU AI Act transparency obligations for chatbots and AI-generated video avatars (the app discloses AI on every teacher mode; confirm wording and placement).
+11. Terms of use: liability limits, "no guarantee of grades", acceptable use, governing law.
+
+## Intellectual property and licences
+12. Student-uploaded material: terms must cover rights and processing; no public caching (implemented).
+13. Open-source licences: Fonts (OFL — notices bundled), simli-client and its bundled dependencies (MIT / Apache-2.0 / BSD / 0BSD — notices bundled), AndroidX/Compose/Kotlin (Apache-2.0), ML Kit and Play Billing (Google terms). Confirm notices and attribution are complete.
+14. The "Recall AI" name and logo: trademark search.
+15. Fictional teacher personas must not resemble real people.
+
+## Security
+16. Penetration test of the backend before launch; Play Integrity; key rotation process.

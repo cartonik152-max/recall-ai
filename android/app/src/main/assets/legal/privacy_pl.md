@@ -1,0 +1,33 @@
+# Polityka prywatności (wersja robocza)
+WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Przed publikacją musi zostać uzupełniona i zatwierdzona przez specjalistę.
+
+## W skrócie
+- Recall działa bez konta. Twoje materiały i postępy są przechowywane na Twoim urządzeniu.
+- Nie pytamy o imię, e-mail, datę urodzenia ani szkołę. Zapisujemy tylko przedział wieku (np. „13–15”), aby aplikacja była dostosowana do wieku.
+- Gdy korzystasz z funkcji AI, tekst potrzebny do danego zapytania trafia na nasz serwer i do dostawcy AI, aby przygotować odpowiedź.
+
+## Co przetwarzamy i dlaczego
+- Zapytania do nauki (temat, ustawienia oraz tekst wpisany lub odczytany ze zdjęcia/PDF na Twoim telefonie): aby tworzyć quizy, fiszki, notatki i odpowiedzi nauczyciela.
+- Pamięć nauki (nazwy trudnych zagadnień i proste liczniki): wysyłana z zapytaniami do Nauczyciela AI i Trybu Paniki tylko, gdy „Pamięć nauki” jest włączona. Możesz ją wyłączyć w Ustawieniach.
+- Losowy identyfikator aplikacji: do limitów uczciwego użytkowania i ochrony przed nadużyciami. Nie jest powiązany z Twoją tożsamością i jest resetowany po usunięciu danych.
+- Token subskrypcji z Google Play (tylko plany płatne): aby potwierdzić plan.
+- Lekcje głosowe korzystają z usług mowy Twojego telefonu; serwer Recall otrzymuje tylko tekst.
+- Zdjęcia i PDF-y są zamieniane na tekst na Twoim telefonie. Same obrazy nie są wysyłane.
+
+## Odbiorcy danych
+- Dostawca hostingu: [nazwa, region].
+- Dostawca AI: [np. Groq, Inc. — region, okres przechowywania, czy dane służą do trenowania: DO SPRAWDZENIA].
+- Dostawca awatara wideo (tylko Ultra): [np. Simli — DO SPRAWDZENIA].
+- Google Play (płatności).
+- [Prawnik: potwierdzić przekazywanie danych poza EOG i zabezpieczenia.]
+
+## Okres przechowywania
+- Na urządzeniu: do czasu usunięcia (Ustawienia → Usuń wszystkie moje dane).
+- Na naszym serwerze: treść zapytań nie jest przechowywana, z wyjątkiem anonimowych kopii zgłoszonych pytań, przechowywanych do 90 dni w celu kontroli jakości. Liczniki użycia wygasają automatycznie.
+
+## Twoje prawa
+- Dostęp, usunięcie, sprzeciw i skarga do organu nadzorczego (w Polsce: Prezes UODO). Kontakt: [e-mail].
+- Dzieci: rodzice lub opiekunowie mogą wykonywać te prawa w imieniu dziecka.
+
+## Analityka i reklamy
+- Ta wersja nie zawiera zewnętrznych narzędzi analitycznych ani reklamowych. Plan darmowy pokazuje po niektórych sesjach własną kartę Recall zachęcającą do zmiany planu.

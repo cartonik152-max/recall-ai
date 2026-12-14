@@ -1,0 +1,246 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { handle } from "../src/index.ts";
+import { MemoryStore } from "../src/limits.ts";
+import { evaluate, evaluateOrNull } from "../src/math.ts";
+import { groundingCheck, mathCheck, quoteInMaterial, structuralCheck } from "../src/verify.ts";
+import { crisisScreen } from "../src/safety.ts";
+import { loadConfig } from "../src/env.ts";
+import { baseEnv, fakeUpstream, mcq, numeric, okStatements, req, verifierMarking } from "./helpers.ts";
+import type { GeneratedQuestion } from "../src/schemas.ts";
+
+const asQ = (x: unknown) => x as GeneratedQuestion;
+
+test("math evaluator is safe and correct", () => {
+  assert.equal(evaluate("2 + 3 * 4"), 14);
+  assert.equal(evaluate("-2^2"), -4);
+  assert.ok(Math.abs(evaluate("6.674e-11 * 5.972e24 / (6.371e6)^2") - 9.82) < 0.01);
+  assert.equal(evaluateOrNull("process.exit(1)"), null);
+  assert.equal(evaluateOrNull("1/0"), null);
+});
+
+test("structural, math and grounding checks reject bad questions", () => {
+  const good = asQ(mcq("Which force keeps the Moon in orbit?", ["Gravity", "Friction", "Magnetism", "Tension"], 0));
+  const dupOpts = asQ(mcq("Which gas do plants absorb from air?", ["CO2", "co2", "O2"], 0));
+  const contradictory = asQ({ ...mcq("Which force keeps the Moon in orbit", ["Gravity", "Friction", "Magnetism", "Tension"], 1) });
+  const rej = structuralCheck([good, dupOpts, contradictory]);
+  assert.deepEqual(rej.map((r) => [r.index, r.reason]), [[1, "duplicate_options"], [2, "contradictory_duplicate"]]);
+
+  const calcOk = asQ(numeric("Weight of a 10 kg mass on Earth (g = 9.81)?", 98.1, "10 * 9.81"));
+  const calcBad = asQ(numeric("Weight of a 5 kg mass on Earth (g = 9.81)?", 50, "5 * 9.81"));
+  assert.deepEqual(mathCheck([calcOk, calcBad]).map((r) => r.index), [1]);
+
+  const material = "Photosynthesis takes place in the chloroplasts of plant cells. It uses light energy.";
+  assert.ok(quoteInMaterial("photosynthesis takes place in the chloroplasts", material));
+  assert.ok(!quoteInMaterial("Photosynthesis happens in mitochondria", material));
+  assert.deepEqual(groundingCheck([{ sourceQuote: null }], material).length, 1);
+  assert.deepEqual(groundingCheck([{ sourceQuote: null }], undefined).length, 0);
+});
+
+test("health works without an install id; other routes require one", async () => {
+  const h = await handle(new Request("https://api.test/v1/health"), baseEnv);
+  assert.equal(h.status, 200);
+  const r = await handle(new Request("https://api.test/v1/quiz", { method: "POST", body: "{}" }), baseEnv);
+  assert.equal(r.status, 400);
+});
+
+test("quiz: only verified questions are returned, with honest notes", async () => {
+  const up = fakeUpstream({
+    quiz: [
+      { title: "Forces", questions: [
+        mcq("Which force keeps the Moon in orbit?", ["Gravity", "Friction", "Magnetism", "Tension"], 0),
+        mcq("WRONG Which planet is largest?", ["Earth", "Jupiter", "Mars", "Venus"], 0, "planets"),
+        numeric("Weight of a 5 kg mass on Earth (g = 9.81)?", 50, "5 * 9.81"),
+        mcq("What is the SI unit of force?", ["Newton", "Joule", "Watt", "Pascal"], 0, "units"),
+      ] },
+      { title: "Forces", questions: [mcq("What does a newton measure?", ["Force", "Energy", "Power", "Mass"], 0, "units")] },
+    ],
+    verification: verifierMarking(),
+  });
+  const store = new MemoryStore();
+  const res = await handle(req("/v1/quiz", { topic: "forces", count: 3, lang: "en" }), baseEnv, { store, fetchImpl: up.fetchImpl });
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { questions: { prompt: string; type: string; id: string }[]; notes: string[] };
+  assert.equal(body.questions.length, 3);
+  assert.ok(body.questions.every((q) => !q.prompt.includes("WRONG")));
+  assert.ok(!body.questions.some((q) => q.prompt.includes("5 kg")), "wrong calculation must be dropped");
+  assert.equal(body.questions[0]!.type, "MULTIPLE_CHOICE");
+  assert.equal(up.calls.filter((c) => c.schema === "quiz").length, 2, "second round tops up missing questions");
+  // the top-up round is told to avoid already-kept prompts
+  const second = up.calls.filter((c) => c.schema === "quiz")[1]!;
+  const user = JSON.parse((second.body!.messages as { content: string }[])[1]!.content);
+  assert.ok(user.avoidPrompts.includes("Which force keeps the Moon in orbit?"));
+});
+
+test("quiz: generic requests are cached; private material never is", async () => {
+  const quiz = { title: "Cells", questions: [mcq("What organelle performs photosynthesis?", ["Chloroplast", "Nucleus", "Ribosome", "Vacuole"], 0, "organelles")] };
+  const up = fakeUpstream({ quiz: () => quiz, verification: verifierMarking() });
+  const store = new MemoryStore();
+  const deps = { store, fetchImpl: up.fetchImpl };
+  await handle(req("/v1/quiz", { topic: "cells", count: 1 }), baseEnv, deps);
+  await handle(req("/v1/quiz", { topic: "Cells ", count: 1 }), baseEnv, deps);
+  assert.equal(up.calls.filter((c) => c.schema === "quiz").length, 1, "second identical generic request served from cache");
+
+  const material = "What organelle performs photosynthesis? The chloroplast is where photosynthesis takes place in plants.";
+  const groundedQuiz = { title: "Cells", questions: [{ ...quiz.questions[0], sourceQuote: "The chloroplast is where photosynthesis takes place in plants." }] };
+  const up2 = fakeUpstream({ quiz: () => groundedQuiz, verification: verifierMarking() });
+  const deps2 = { store, fetchImpl: up2.fetchImpl };
+  await handle(req("/v1/quiz", { topic: "cells", count: 1, material }), baseEnv, deps2);
+  const r = await handle(req("/v1/quiz", { topic: "cells", count: 1, material }), baseEnv, deps2);
+  assert.equal(r.status, 200);
+  assert.equal(up2.calls.filter((c) => c.schema === "quiz").length, 2, "material requests always regenerate");
+  assert.equal(((await r.json()) as { groundedInMaterial: boolean }).groundedInMaterial, true);
+});
+
+test("quotas: free plan limit enforced; failures are refunded", async () => {
+  const up = fakeUpstream({ quiz: () => ({ title: "x", questions: [mcq("WRONG Only bad question here?", ["a", "b", "c"], 0)] }), verification: verifierMarking() });
+  const store = new MemoryStore();
+  const deps = { store, fetchImpl: up.fetchImpl };
+  const fail = await handle(req("/v1/quiz", { topic: "t1", count: 1 }), baseEnv, deps);
+  assert.equal(fail.status, 502);
+  assert.equal(((await fail.json()) as { error: { code: string } }).error.code, "generation_failed");
+
+  const good = fakeUpstream({ quiz: (u) => ({ title: "x", questions: [mcq(`Question about ${(u as { topic: string }).topic} number one?`, ["a", "b", "c"], 0)] }), verification: verifierMarking() });
+  const deps2 = { store, fetchImpl: good.fetchImpl };
+  for (let i = 0; i < 5; i++) assert.equal((await handle(req("/v1/quiz", { topic: `topic ${i}`, count: 1 }), baseEnv, deps2)).status, 200, `request ${i}`);
+  const sixth = await handle(req("/v1/quiz", { topic: "topic 6", count: 1 }), baseEnv, deps2);
+  assert.equal(sixth.status, 429);
+  assert.equal(((await sixth.json()) as { error: { code: string } }).error.code, "quota_exceeded");
+});
+
+test("budget guard stops AI calls once the daily budget is spent", async () => {
+  const up = fakeUpstream({ grade: () => ({ verdict: "correct", feedback: "ok" }) });
+  const store = new MemoryStore();
+  const env = { ...baseEnv, DAILY_BUDGET_USD: "0.0001", PRICE_FAST: "1,1" };
+  const body = { question: "Capital of Poland?", expectedAnswer: "Warsaw", studentAnswer: "Warszawa" };
+  assert.equal((await handle(req("/v1/grade", body), env, { store, fetchImpl: up.fetchImpl })).status, 200);
+  const r = await handle(req("/v1/grade", body), env, { store, fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 503);
+  assert.equal(((await r.json()) as { error: { code: string } }).error.code, "budget_exhausted");
+});
+
+test("not configured: clear error instead of fake content", async () => {
+  const r = await handle(req("/v1/quiz", { topic: "x" }), { ENVIRONMENT: "development" }, { store: new MemoryStore() });
+  assert.equal(r.status, 503);
+  assert.equal(((await r.json()) as { error: { code: string } }).error.code, "not_configured");
+});
+
+test("invalid model JSON is repaired once, then fails cleanly", async () => {
+  const up = fakeUpstream({ grade: ["not json at all", { verdict: "correct", feedback: "Same meaning." }] });
+  const r = await handle(req("/v1/grade", { question: "Capital of Poland?", expectedAnswer: "Warsaw", studentAnswer: "Warszawa" }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 200);
+  assert.equal(((await r.json()) as { verdict: string }).verdict, "correct");
+  const bad = fakeUpstream({ grade: ["{}", "{}"] });
+  const r2 = await handle(req("/v1/grade", { question: "Capital?", expectedAnswer: "Warsaw", studentAnswer: "x" }), baseEnv, { store: new MemoryStore(), fetchImpl: bad.fetchImpl });
+  assert.equal(r2.status, 502);
+});
+
+test("invalid inputs are rejected with 400", async () => {
+  const store = new MemoryStore();
+  assert.equal((await handle(req("/v1/quiz", { topic: "" }), baseEnv, { store })).status, 400);
+  assert.equal((await handle(req("/v1/panic", { topic: "x", minutes: 7 }), baseEnv, { store })).status, 400);
+  assert.equal((await handle(req("/v1/quiz", { topic: "x", count: 500 }), baseEnv, { store })).status, 400);
+  const raw = new Request("https://api.test/v1/quiz", { method: "POST", headers: { "x-install-id": "123e4567-e89b-42d3-a456-426614174000" }, body: "{oops" });
+  assert.equal((await handle(raw, baseEnv, { store })).status, 400);
+});
+
+test("teacher: crisis language gets a safe reply without calling the model", async () => {
+  assert.ok(crisisScreen("I want to kill myself"));
+  assert.ok(crisisScreen("chcę umrzeć"));
+  assert.ok(!crisisScreen("How did the soldiers kill time in the trenches?"));
+  const up = fakeUpstream({});
+  const r = await handle(req("/v1/teacher", { messages: [{ role: "user", text: "I want to end my life" }], lang: "pl" }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  const body = (await r.json()) as { reply: string; safety: string };
+  assert.equal(body.safety, "crisis");
+  assert.ok(body.reply.includes("116 111"));
+  assert.equal(up.calls.length, 0);
+});
+
+test("teacher: plan gates and learner profile is passed to the model", async () => {
+  const store = new MemoryStore();
+  const up = fakeUpstream({ teacher_reply: (_u, body) => ({ reply: JSON.stringify((body.messages as { content: string }[])[0]!.content.includes("gravitational force")) }) });
+  const voice = await handle(req("/v1/teacher", { messages: [{ role: "user", text: "hi" }], mode: "voice" }), baseEnv, { store, fetchImpl: up.fetchImpl });
+  assert.equal(voice.status, 403);
+  const r = await handle(req("/v1/teacher", {
+    messages: [{ role: "user", text: "Can you help me with the thing I got wrong?" }],
+    learnerProfile: { weakConcepts: [{ concept: "gravitational force", subject: "Physics", attempts: 3, correct: 0 }] },
+  }), baseEnv, { store, fetchImpl: up.fetchImpl });
+  assert.equal(((await r.json()) as { reply: string }).reply, "true");
+  const pro = await handle(req("/v1/teacher", { messages: [{ role: "user", text: "hi" }], mode: "voice" }), { ...baseEnv, DEV_PLAN_OVERRIDE: "PRO" }, { store, fetchImpl: up.fetchImpl });
+  assert.equal(pro.status, 200);
+});
+
+test("panic: one verified final question, unverified notes removed", async () => {
+  const out = {
+    title: "Gravity",
+    theory: [{ title: "Newton", body: "Every mass attracts every other mass." }],
+    definitions: [{ title: "Weight", body: "FALSE weight is the same as mass." }],
+    formulas: [{ title: "Gravitation", body: "F = G·m1·m2 / r^2" }],
+    commonMistakes: [], keyFacts: [{ title: "g", body: "g ≈ 9.81 m/s² near Earth's surface." }],
+    finalQuestion: numeric("What is the weight of a 2 kg mass (g = 9.81)?", 19.62, "2 * 9.81"),
+  };
+  const up = fakeUpstream({ panic: () => out, verification: verifierMarking(), statement_verification: okStatements });
+  const r = await handle(req("/v1/panic", { topic: "gravity", minutes: 5, focusConcepts: ["gravitational force"] }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 200);
+  const body = (await r.json()) as { sections: { kind: string }[]; finalQuestion: { answer: string }; notes: string[]; prioritizedConcepts: string[] };
+  assert.deepEqual(body.sections.map((s) => s.kind), ["THEORY", "FORMULAS", "KEY_FACTS"]);
+  assert.equal(body.finalQuestion.answer, "19.62");
+  assert.deepEqual(body.notes, ["removed_unverified:1"]);
+  assert.deepEqual(body.prioritizedConcepts, ["gravitational force"]);
+  const sys = (up.calls.find((c) => c.schema === "panic")!.body!.messages as { content: string }[])[0]!.content;
+  assert.ok(sys.includes("Never suggest that this revision guarantees passing"));
+});
+
+test("flashcards: duplicates and incorrect cards dropped", async () => {
+  const up = fakeUpstream({
+    flashcards: () => ({ title: "Cells", cards: [
+      { front: "Mitochondria", back: "Produce ATP through respiration.", concept: "organelles", sourceQuote: null },
+      { front: "mitochondria!", back: "dup", concept: "organelles", sourceQuote: null },
+      { front: "Nucleus", back: "FALSE makes proteins.", concept: "organelles", sourceQuote: null },
+    ] }),
+    statement_verification: okStatements,
+  });
+  const r = await handle(req("/v1/flashcards", { topic: "cells", count: 3 }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  const body = (await r.json()) as { cards: { front: string }[]; notes: string[] };
+  assert.deepEqual(body.cards.map((c) => c.front), ["Mitochondria"]);
+  assert.deepEqual(body.notes, ["fewer_verified:1"]);
+});
+
+test("report: re-check result is returned for confirmed mistakes", async () => {
+  const up = fakeUpstream({ report: () => ({ confirmedError: true, explanation: "Jupiter is largest.", corrected: { answer: "Jupiter", correctIndex: 1, explanation: "Jupiter is the largest planet." } }) });
+  const r = await handle(req("/v1/report", { itemType: "question", item: { prompt: "Largest planet?", options: ["Earth", "Jupiter"], answer: "Earth" } }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  const body = (await r.json()) as { confirmedError: boolean; corrected: { correctIndex: number } };
+  assert.equal(body.confirmedError, true);
+  assert.equal(body.corrected.correctIndex, 1);
+});
+
+test("video: Ultra only, explicit not-configured, key stays server-side", async () => {
+  const store = new MemoryStore();
+  const up = fakeUpstream({});
+  const free = await handle(req("/v1/video/session", {}), baseEnv, { store, fetchImpl: up.fetchImpl });
+  assert.equal(free.status, 403);
+  const ultra = { ...baseEnv, DEV_PLAN_OVERRIDE: "ULTRA" };
+  const nc = await handle(req("/v1/video/session", {}), ultra, { store, fetchImpl: up.fetchImpl });
+  assert.equal(((await nc.json()) as { error: { code: string } }).error.code, "not_configured");
+  const ok = await handle(req("/v1/video/session", { subject: "Physics", quality: "low" }), { ...ultra, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" }, { store, fetchImpl: up.fetchImpl });
+  assert.equal(ok.status, 200);
+  const body = (await ok.json()) as Record<string, unknown>;
+  assert.equal(body.sessionToken, "tok_123");
+  assert.equal(body.resolution, 512);
+  assert.ok(!JSON.stringify(body).includes("sk_simli"));
+  const tokenCall = up.calls.find((c) => c.url.endsWith("/compose/token"))!;
+  assert.equal(tokenCall.headers!["x-simli-api-key"], "sk_simli");
+});
+
+test("plans: unverified purchases are free; dev override ignored in production", async () => {
+  assert.equal(loadConfig({ ENVIRONMENT: "production", DEV_PLAN_OVERRIDE: "ULTRA" }).devPlanOverride, null);
+  const r = await handle(req("/v1/account", undefined, { "x-purchase-token": "fake" }), { ...baseEnv, ENVIRONMENT: "production", DEV_PLAN_OVERRIDE: "ULTRA" }, { store: new MemoryStore() });
+  assert.equal(((await r.json()) as { plan: string }).plan, "FREE");
+});
+
+test("rate limiting kicks in for bursts", async () => {
+  const store = new MemoryStore();
+  let last = 0;
+  for (let i = 0; i < 31; i++) last = (await handle(req("/v1/account"), baseEnv, { store, now: () => 1_000_000 })).status;
+  assert.equal(last, 429);
+});

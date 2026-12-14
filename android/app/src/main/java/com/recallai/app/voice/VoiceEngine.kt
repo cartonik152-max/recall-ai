@@ -1,0 +1,137 @@
+package com.recallai.app.voice
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
+import java.util.Locale
+import java.util.UUID
+
+enum class VoiceState { IDLE, LISTENING, THINKING, SPEAKING }
+
+/**
+ * Voice tutoring on the device: Android speech recognition in, Android text-to-speech out.
+ * Using the platform engines costs nothing per minute and works on most phones; audio is handled
+ * by the device's speech services, not by Recall's server. Must be used from the main thread.
+ */
+class VoiceEngine(private val context: Context) {
+
+    private val _state = MutableStateFlow(VoiceState.IDLE)
+    val state: StateFlow<VoiceState> = _state.asStateFlow()
+
+    private val _partial = MutableStateFlow("")
+    val partial: StateFlow<String> = _partial.asStateFlow()
+
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private val pendingSpeech = mutableListOf<(Boolean) -> Unit>()
+
+    val recognitionAvailable: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
+
+    fun setThinking() { _state.value = VoiceState.THINKING }
+    fun setIdle() { _state.value = VoiceState.IDLE }
+
+    /** Starts listening; stops any speech first so the student can interrupt the teacher. */
+    fun listen(locale: Locale, onResult: (String) -> Unit, onError: (Int) -> Unit) {
+        stopSpeaking()
+        val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { _state.value = VoiceState.LISTENING }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) { _state.value = VoiceState.IDLE; _partial.value = ""; onError(error) }
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                _partial.value = ""
+                if (text.isBlank()) { _state.value = VoiceState.IDLE; onError(SpeechRecognizer.ERROR_NO_MATCH) } else onResult(text)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                _partial.value = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        _state.value = VoiceState.LISTENING
+        r.startListening(intent)
+    }
+
+    fun stopListening() {
+        recognizer?.stopListening()
+    }
+
+    /** Runs [block] once TTS is ready, or [onUnavailable] if the device has no working TTS engine. */
+    private fun withTts(onUnavailable: () -> Unit = {}, block: (TextToSpeech) -> Unit) {
+        val t = tts
+        if (t != null && ttsReady) { block(t); return }
+        pendingSpeech += { ready -> val e = tts; if (ready && e != null) block(e) else onUnavailable() }
+        if (t == null) {
+            tts = TextToSpeech(context) { status ->
+                ttsReady = status == TextToSpeech.SUCCESS
+                if (!ttsReady) _state.value = VoiceState.IDLE
+                val run = pendingSpeech.toList()
+                pendingSpeech.clear()
+                run.forEach { it(ttsReady) }
+            }
+        }
+    }
+
+    /** Speaks [text] at a comfortable, configurable rate. */
+    fun speak(text: String, locale: Locale, rate: Float, onDone: () -> Unit) {
+        withTts(onUnavailable = { _state.value = VoiceState.IDLE; onDone() }) { t ->
+            t.language = locale
+            t.setSpeechRate(rate)
+            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) { _state.value = VoiceState.SPEAKING }
+                override fun onDone(utteranceId: String?) { _state.value = VoiceState.IDLE; onDone() }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { _state.value = VoiceState.IDLE; onDone() }
+                override fun onStop(utteranceId: String?, interrupted: Boolean) { _state.value = VoiceState.IDLE }
+            })
+            _state.value = VoiceState.SPEAKING
+            t.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        }
+    }
+
+    /** Renders speech to a WAV file instead of the speaker (used to drive the video avatar's lips). */
+    fun synthesizeToFile(text: String, locale: Locale, rate: Float, out: File, onDone: (Boolean) -> Unit) {
+        withTts(onUnavailable = { onDone(false) }) { t ->
+            t.language = locale
+            t.setSpeechRate(rate)
+            val id = UUID.randomUUID().toString()
+            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) { onDone(true) }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { onDone(false) }
+            })
+            if (t.synthesizeToFile(text, Bundle(), out, id) != TextToSpeech.SUCCESS) onDone(false)
+        }
+    }
+
+    fun stopSpeaking() {
+        if (tts?.isSpeaking == true) tts?.stop()
+        if (_state.value == VoiceState.SPEAKING) _state.value = VoiceState.IDLE
+    }
+
+    fun release() {
+        recognizer?.destroy(); recognizer = null
+        tts?.stop(); tts?.shutdown(); tts = null; ttsReady = false
+        _state.value = VoiceState.IDLE
+    }
+}

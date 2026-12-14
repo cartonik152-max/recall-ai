@@ -1,0 +1,98 @@
+/** Runtime configuration. Secrets come from the platform's secret store, never from the app. */
+export interface Env {
+  GROQ_API_KEY?: string;
+  GROQ_BASE_URL?: string;
+  GENERATION_MODEL?: string;
+  VERIFIER_MODEL?: string;
+  FAST_MODEL?: string;
+  MODERATION_MODEL?: string;
+
+  /** Hard daily spend ceiling across all users, in USD. Requests are refused once reached. */
+  DAILY_BUDGET_USD?: string;
+  /** Prices used for budget accounting, USD per 1M tokens: "in,out". Must match the provider's current price list. */
+  PRICE_GENERATION?: string;
+  PRICE_VERIFIER?: string;
+  PRICE_FAST?: string;
+
+  SIMLI_API_KEY?: string;
+  SIMLI_BASE_URL?: string;
+  /** Comma-separated "subject:faceId" pairs, e.g. "math:abc,biology:def,default:xyz". */
+  SIMLI_FACES?: string;
+
+  /** Google Play subscription verification. */
+  PLAY_PACKAGE_NAME?: string;
+  PLAY_SERVICE_ACCOUNT_JSON?: string;
+
+  /** "production" disables developer overrides. */
+  ENVIRONMENT?: string;
+  /** Development only: treat every request as this plan. Ignored in production. */
+  DEV_PLAN_OVERRIDE?: string;
+
+  /** Optional Cloudflare KV namespace for counters, cache and reports. */
+  RECALL_KV?: KVNamespaceLike;
+}
+
+export interface KVNamespaceLike {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
+export interface Config {
+  groqKey: string | null;
+  groqBaseUrl: string;
+  generationModel: string;
+  verifierModel: string;
+  fastModel: string;
+  moderationModel: string | null;
+  dailyBudgetUsd: number;
+  prices: Record<string, { input: number; output: number }>;
+  simliKey: string | null;
+  simliBaseUrl: string;
+  simliFaces: Record<string, string>;
+  playPackage: string | null;
+  playServiceAccount: string | null;
+  production: boolean;
+  devPlanOverride: string | null;
+}
+
+function parsePrice(raw: string | undefined, fallback: [number, number]) {
+  const parts = (raw ?? "").split(",").map((s) => Number(s.trim()));
+  const ok = parts.length === 2 && parts.every((n) => Number.isFinite(n) && n >= 0);
+  return ok ? { input: parts[0]!, output: parts[1]! } : { input: fallback[0], output: fallback[1] };
+}
+
+export function loadConfig(env: Env): Config {
+  const generationModel = env.GENERATION_MODEL || "openai/gpt-oss-120b";
+  const verifierModel = env.VERIFIER_MODEL || "openai/gpt-oss-20b";
+  const fastModel = env.FAST_MODEL || "openai/gpt-oss-20b";
+  // Conservative defaults ABOVE the most recent observed Groq list prices so the budget guard errs
+  // on the safe side. Override with the provider's current prices before launch.
+  const prices: Config["prices"] = {
+    [generationModel]: parsePrice(env.PRICE_GENERATION, [0.4, 0.8]),
+    [verifierModel]: parsePrice(env.PRICE_VERIFIER, [0.2, 0.4]),
+  };
+  prices[fastModel] ??= parsePrice(env.PRICE_FAST, [0.2, 0.4]);
+  const faces: Record<string, string> = {};
+  for (const pair of (env.SIMLI_FACES ?? "").split(",")) {
+    const [k, v] = pair.split(":").map((s) => s.trim());
+    if (k && v) faces[k.toLowerCase()] = v;
+  }
+  const production = (env.ENVIRONMENT ?? "production") === "production";
+  return {
+    groqKey: env.GROQ_API_KEY || null,
+    groqBaseUrl: env.GROQ_BASE_URL || "https://api.groq.com/openai/v1",
+    generationModel,
+    verifierModel,
+    fastModel,
+    moderationModel: env.MODERATION_MODEL || null,
+    dailyBudgetUsd: Number(env.DAILY_BUDGET_USD ?? "5") || 5,
+    prices,
+    simliKey: env.SIMLI_API_KEY || null,
+    simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",
+    simliFaces: faces,
+    playPackage: env.PLAY_PACKAGE_NAME || null,
+    playServiceAccount: env.PLAY_SERVICE_ACCOUNT_JSON || null,
+    production,
+    devPlanOverride: production ? null : env.DEV_PLAN_OVERRIDE || null,
+  };
+}

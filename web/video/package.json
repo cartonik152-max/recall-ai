@@ -1,0 +1,8 @@
+{
+  "name": "recall-video-teacher",
+  "private": true,
+  "description": "Bundles the Simli client for the Android WebView (output: android/app/src/main/assets/video/simli-bundle.js)",
+  "scripts": { "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../android/app/src/main/assets/video/simli-bundle.js" },
+  "dependencies": { "simli-client": "3.2.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

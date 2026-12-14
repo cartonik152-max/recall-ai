@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https: wss:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<style>
+  html, body { margin: 0; height: 100%; background: #F8FAF7; overflow: hidden; }
+  video { width: 100%; height: 100%; object-fit: cover; background: #F8FAF7; }
+</style>
+</head>
+<body>
+  <video id="v" autoplay playsinline></video>
+  <audio id="a" autoplay></audio>
+  <script src="simli-bundle.js"></script>
+</body>
+</html>

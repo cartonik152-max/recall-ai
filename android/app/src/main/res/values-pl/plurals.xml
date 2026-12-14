@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_questions">
+        <item quantity="one">%1$d pytanie</item>
+        <item quantity="few">%1$d pytania</item>
+        <item quantity="many">%1$d pytań</item>
+        <item quantity="other">%1$d pytania</item>
+    </plurals>
+    <plurals name="count_cards">
+        <item quantity="one">%1$d fiszka</item>
+        <item quantity="few">%1$d fiszki</item>
+        <item quantity="many">%1$d fiszek</item>
+        <item quantity="other">%1$d fiszki</item>
+    </plurals>
+    <plurals name="count_due">
+        <item quantity="one">%1$d fiszka do powtórki</item>
+        <item quantity="few">%1$d fiszki do powtórki</item>
+        <item quantity="many">%1$d fiszek do powtórki</item>
+        <item quantity="other">%1$d fiszki do powtórki</item>
+    </plurals>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+</resources>

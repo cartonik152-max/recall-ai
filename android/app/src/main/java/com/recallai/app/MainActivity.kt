@@ -1,0 +1,35 @@
+package com.recallai.app
+
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.recallai.app.ui.LocalContainer
+import com.recallai.app.ui.RecallRoot
+import com.recallai.app.ui.theme.RecallTheme
+
+/** AppCompatActivity so per-app language works on Android 12 and lower. */
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val container = (application as RecallApplication).container
+        setContent {
+            val settings by container.settings.settings.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalContainer provides container) {
+                RecallTheme(reducedMotionSetting = settings.reducedMotion, haptics = settings.haptics) {
+                    RecallRoot()
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Picks up purchases made or cancelled outside the app.
+        (application as RecallApplication).container.billing.refreshPurchases()
+    }
+}
