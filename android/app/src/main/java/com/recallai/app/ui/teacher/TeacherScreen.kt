@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -174,7 +175,7 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
     LaunchedEffect(Unit) { vm.welcome(welcome) }
 
     RecallBackground(accent = RecallColors.SoftGreen) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 840.dp)) {
             ScreenHeader(stringResource(R.string.teacher_title), onBack = { nav.popBackStack() }, trailing = {
                 SelectChip(personaName, false, { choosingPersona = true }, icon = RecallIcons.Teacher)
             })

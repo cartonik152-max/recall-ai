@@ -1,5 +1,7 @@
 package com.recallai.app.ui.quiz
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +46,8 @@ import com.recallai.app.ui.components.MessageCard
 import com.recallai.app.ui.components.RecallTextField
 import com.recallai.app.ui.components.Tone
 import com.recallai.app.ui.components.rememberHaptics
+import com.recallai.app.ui.components.popOnChange
+import com.recallai.app.ui.components.shakeOnChange
 import com.recallai.app.ui.theme.RecallColors
 import com.recallai.app.ui.theme.RecallIcons
 import com.recallai.core.grading.AnswerGrader
@@ -63,8 +67,13 @@ fun OptionRow(index: Int, text: String, selected: Boolean, reveal: Boolean, isCo
         else -> Triple(RecallColors.Card, RecallColors.Border, RecallColors.Text)
     }
     val shape = RoundedCornerShape(18.dp)
+    val bgA by animateColorAsState(bg, tween(220), label = "optBg")
+    val borderA by animateColorAsState(border, tween(220), label = "optBorder")
+    val revealKey = if (reveal) (if (isCorrect) "ok" else if (selected) "bad" else null) else null
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape).background(bg).border(if (selected || (reveal && isCorrect)) 1.5.dp else 1.dp, border, shape)
+        Modifier.fillMaxWidth()
+            .then(if (revealKey == "bad") Modifier.shakeOnChange(revealKey) else Modifier.popOnChange(revealKey))
+            .heightIn(min = 58.dp).clip(shape).background(bgA).border(if (selected || (reveal && isCorrect)) 1.5.dp else 1.dp, borderA, shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
             .padding(horizontal = 14.dp, vertical = 12.dp),

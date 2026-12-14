@@ -27,6 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -144,6 +147,8 @@ fun RecallRoot() {
     }
 }
 
+private fun isTab(route: String?) = TABS.any { it.route == route }
+
 private fun NavHostController.switchTab(route: String) {
     if (route == Routes.HOME) {
         // Home is the root: just pop everything above it.
@@ -165,7 +170,11 @@ private fun RecallBottomBar(nav: NavHostController, current: String?) {
                 modifier = Modifier.testTag("nav_${tab.route}"),
                 selected = current == tab.route,
                 onClick = { nav.switchTab(tab.route) },
-                icon = { Icon(tab.icon, null, Modifier.size(24.dp)) },
+                icon = {
+                    val selected = current == tab.route
+                    val scale by animateFloatAsState(if (selected && !LocalRecallPrefs.current.reducedMotion) 1.12f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "navIcon")
+                    Icon(tab.icon, null, Modifier.size(24.dp).scale(scale))
+                },
                 label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = RecallColors.GreenText, selectedTextColor = RecallColors.GreenText,
@@ -199,9 +208,13 @@ private fun RecallNavHost(nav: NavHostController, start: String) {
     fun str(name: String) = navArgument(name) { type = NavType.StringType; defaultValue = "" }
     NavHost(
         nav, startDestination = start,
-        enterTransition = { if (reduced) fadeIn(tween(0)) else fadeIn(tween(d)) + slideInHorizontally(tween(d)) { it / 12 } },
-        exitTransition = { fadeOut(tween(d / 2)) },
-        popEnterTransition = { fadeIn(tween(d)) },
+        enterTransition = {
+            if (reduced) fadeIn(tween(0))
+            else if (isTab(initialState.destination.route) && isTab(targetState.destination.route)) fadeIn(tween(220))
+            else fadeIn(tween(d)) + slideInHorizontally(tween(d)) { it / 12 }
+        },
+        exitTransition = { fadeOut(tween(if (reduced) 0 else d / 2)) },
+        popEnterTransition = { fadeIn(tween(if (reduced) 0 else d)) },
         popExitTransition = { if (reduced) fadeOut(tween(0)) else fadeOut(tween(d / 2)) + slideOutHorizontally(tween(d)) { it / 12 } },
     ) {
         composable(Routes.ONBOARDING) {

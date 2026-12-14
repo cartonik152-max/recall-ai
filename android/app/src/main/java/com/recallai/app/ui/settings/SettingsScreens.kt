@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.recallai.app.BuildConfig
 import com.recallai.app.R
+import com.recallai.app.ui.components.appear
 import com.recallai.app.billing.BillingAvailability
 import com.recallai.app.billing.PlanOffer
 import com.recallai.app.ui.LocalContainer
@@ -93,7 +95,7 @@ fun SettingsScreen(nav: NavController) {
                 ContentColumn {
                     // Plan
                     // Plan is the most prominent card in Settings.
-                    RecallCard(Modifier.testTag("settings_plan"), onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
+                    RecallCard(Modifier.appear(0).testTag("settings_plan"), onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText, 48.dp)
                             Spacer(Modifier.width(14.dp))
@@ -221,15 +223,15 @@ fun PaywallScreen(nav: NavController) {
                     Spacer(Modifier.height(14.dp))
                     if (availability == BillingAvailability.UNAVAILABLE) { MessageCard(stringResource(R.string.paywall_unavailable), tone = Tone.WARN); Spacer(Modifier.height(12.dp)) }
 
-                    PlanCard(Plan.FREE, plan, listOf(R.string.pf_quiz_limited, R.string.pf_practice, R.string.pf_text_teacher, R.string.pf_panic, R.string.pf_ads), emptyList(), availability, null)
+                    Box(Modifier.appear(0)) { PlanCard(Plan.FREE, plan, listOf(R.string.pf_quiz_limited, R.string.pf_practice, R.string.pf_text_teacher, R.string.pf_panic, R.string.pf_ads), emptyList(), availability, null) }
                     Spacer(Modifier.height(12.dp))
-                    PlanCard(Plan.PRO, plan, listOf(R.string.pf_more_ai, R.string.pf_voice, R.string.pf_photo_pdf, R.string.pf_personal, R.string.pf_no_ads), offers.filter { it.plan == Plan.PRO }, availability) { o ->
+                    Box(Modifier.appear(1)) { PlanCard(Plan.PRO, plan, listOf(R.string.pf_more_ai, R.string.pf_voice, R.string.pf_photo_pdf, R.string.pf_personal, R.string.pf_no_ads), offers.filter { it.plan == Plan.PRO }, availability) { o ->
                         (context as? Activity)?.let { c.billing.launchPurchase(it, o) }
-                    }
+                    } }
                     Spacer(Modifier.height(12.dp))
-                    PlanCard(Plan.ULTRA, plan, listOf(R.string.pf_all_pro, R.string.pf_video, R.string.pf_highest, R.string.pf_no_ads), offers.filter { it.plan == Plan.ULTRA }, availability) { o ->
+                    Box(Modifier.appear(2)) { PlanCard(Plan.ULTRA, plan, listOf(R.string.pf_all_pro, R.string.pf_video, R.string.pf_highest, R.string.pf_no_ads), offers.filter { it.plan == Plan.ULTRA }, availability) { o ->
                         (context as? Activity)?.let { c.billing.launchPurchase(it, o) }
-                    }
+                    } }
                     Spacer(Modifier.height(14.dp))
                     Text(stringResource(R.string.paywall_terms), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
                     Spacer(Modifier.height(24.dp))

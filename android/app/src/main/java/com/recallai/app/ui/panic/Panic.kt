@@ -36,6 +36,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.recallai.app.AppContainer
 import com.recallai.app.R
+import com.recallai.app.ui.components.bottomBar
+import com.recallai.app.ui.components.appear
 import com.recallai.app.ui.AiConsentGate
 import com.recallai.app.ui.MaterialInput
 import com.recallai.app.ui.Routes
@@ -128,7 +130,7 @@ fun PanicSetupScreen(nav: NavController, topic: String, subject: String) {
                         Spacer(Modifier.height(20.dp))
                     }
                 }
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+                Column(Modifier.bottomBar().padding(20.dp)) {
                     PrimaryButton(stringResource(R.string.panic_start), { vm.start { id -> nav.navigate(Routes.panicSession(id)) { popUpTo(Routes.PANIC) { inclusive = true } } } },
                         enabled = vm.topic.isNotBlank(), icon = RecallIcons.Panic, color = RecallColors.Yellow, contentColor = RecallColors.Text)
                 }
@@ -232,7 +234,7 @@ fun PanicSessionScreen(nav: NavController, panicId: String) {
                         MessageCard(stringResource(R.string.panic_focus, p.prioritizedConcepts.take(3).joinToString(", ")), tone = Tone.WARN)
                         Spacer(Modifier.height(12.dp))
                     }
-                    p.sections.forEach { section ->
+                    p.sections.forEachIndexed { si, section ->
                         val (title, icon) = when (section.kind) {
                             PanicSectionKind.THEORY -> R.string.panic_theory to RecallIcons.Bulb
                             PanicSectionKind.DEFINITIONS -> R.string.panic_definitions to RecallIcons.Library
@@ -240,7 +242,7 @@ fun PanicSessionScreen(nav: NavController, panicId: String) {
                             PanicSectionKind.COMMON_MISTAKES -> R.string.panic_mistakes to RecallIcons.Flag
                             PanicSectionKind.KEY_FACTS -> R.string.panic_facts to RecallIcons.Star
                         }
-                        RecallCard(Modifier.padding(bottom = 12.dp)) {
+                        RecallCard(Modifier.fillMaxWidth().padding(bottom = 12.dp).appear(si)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconBubble(icon, RecallColors.SoftYellow, RecallColors.YellowText, 34.dp)
                                 Spacer(Modifier.width(10.dp))
@@ -256,7 +258,7 @@ fun PanicSessionScreen(nav: NavController, panicId: String) {
 
                     // Exactly one final practice question.
                     val q = p.finalQuestion
-                    RecallCard(color = RecallColors.Card, borderColor = RecallColors.Yellow) {
+                    RecallCard(Modifier.fillMaxWidth(), color = RecallColors.Card, borderColor = RecallColors.Yellow) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBubble(RecallIcons.Target, RecallColors.SoftGreen, RecallColors.GreenText, 34.dp)
                             Spacer(Modifier.width(10.dp))
@@ -308,7 +310,7 @@ fun PanicSessionScreen(nav: NavController, panicId: String) {
                     Spacer(Modifier.height(20.dp))
                 }
             }
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+            Column(Modifier.bottomBar().padding(20.dp)) {
                 val q = p.finalQuestion
                 if (!vm.answered) {
                     PrimaryButton(stringResource(R.string.quiz_check), { vm.check() }, loading = vm.checking,

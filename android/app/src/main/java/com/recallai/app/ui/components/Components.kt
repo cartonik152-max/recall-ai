@@ -1,6 +1,7 @@
 package com.recallai.app.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -38,6 +39,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -163,6 +166,14 @@ fun RecallCard(
     )
 }
 
+/** Bottom action area: full width on phones, centred and capped at 720 dp on tablets. */
+fun Modifier.bottomBar(): Modifier = this
+    .fillMaxWidth()
+    .wrapContentWidth(Alignment.CenterHorizontally)
+    .widthIn(max = 720.dp)
+    .fillMaxWidth()
+    .navigationBarsPadding()
+
 /** Constrains content width on tablets so lines stay readable. */
 @Composable
 fun ContentColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -269,12 +280,14 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, badge: String? = null) {
     val haptics = rememberHaptics()
     val shape = RoundedCornerShape(14.dp)
+    val bg by animateColorAsState(if (selected) RecallColors.SoftGreen else RecallColors.Card, tween(180), label = "chipBg")
+    val border by animateColorAsState(if (selected) RecallColors.DeepGreen else RecallColors.Border, tween(180), label = "chipBorder")
     Row(
         modifier
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(if (selected) RecallColors.SoftGreen else RecallColors.Card)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) RecallColors.DeepGreen else RecallColors.Border, shape)
+            .background(bg)
+            .border(if (selected) 1.5.dp else 1.dp, border, shape)
             .clickable(role = Role.RadioButton) { haptics(false); onClick() }
             .semantics { stateDescription = if (selected) "selected" else "not selected" }
             .padding(horizontal = 14.dp, vertical = 10.dp),

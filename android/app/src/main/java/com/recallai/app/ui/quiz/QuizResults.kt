@@ -34,6 +34,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.recallai.app.AppContainer
 import com.recallai.app.R
+import com.recallai.app.ui.components.bottomBar
+import com.recallai.app.ui.components.appear
 import com.recallai.app.data.RecallApi
 import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
@@ -136,13 +138,13 @@ fun QuizResultsScreen(nav: NavController, attemptId: String) {
             ScreenHeader(stringResource(R.string.results_title), onBack = { nav.popBackStack() })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 ContentColumn {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().appear(0), contentAlignment = Alignment.Center) {
                         ScoreRing(if (total == 0) 0f else correct.toFloat() / total, "$correct/$total")
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.results_score, correct, total), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.appear(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CountChip(stringResource(R.string.results_correct), correct, Verdict.CORRECT, Modifier.weight(1f))
                         CountChip(stringResource(R.string.results_incorrect), wrong + unverified, Verdict.INCORRECT, Modifier.weight(1f))
                     }
@@ -214,7 +216,7 @@ fun QuizResultsScreen(nav: NavController, attemptId: String) {
                     Spacer(Modifier.height(16.dp))
                 }
             }
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+            Column(Modifier.bottomBar().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 PrimaryButton(stringResource(R.string.action_done), { nav.popBackStack(Routes.HOME, inclusive = false).also { ok -> if (!ok) nav.popBackStack() } })
             }
         }

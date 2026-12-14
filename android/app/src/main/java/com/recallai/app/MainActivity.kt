@@ -15,8 +15,10 @@ import com.recallai.app.ui.theme.RecallTheme
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         val container = (application as RecallApplication).container
+        // Polish by default. Must run with an activity alive: AppCompat ignores it in Application.onCreate.
+        container.settings.applyLanguage()
+        enableEdgeToEdge()
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalContainer provides container) {

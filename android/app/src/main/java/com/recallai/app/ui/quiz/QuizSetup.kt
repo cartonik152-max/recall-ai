@@ -23,6 +23,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.recallai.app.AppContainer
 import com.recallai.app.R
+import com.recallai.app.ui.components.bottomBar
 import com.recallai.app.data.RecallApi
 import com.recallai.app.ui.MaterialInput
 import com.recallai.app.ui.Routes
@@ -142,7 +143,7 @@ fun QuizSetupScreen(nav: NavController, topic: String, subject: String) {
                         Spacer(Modifier.height(20.dp))
                     }
                 }
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+                Column(Modifier.bottomBar().padding(20.dp)) {
                     PrimaryButton(stringResource(R.string.quiz_generate), {
                         vm.generate { id -> nav.navigate(Routes.quizPlay(id)) { popUpTo(Routes.QUIZ_NEW) { inclusive = true } } }
                     }, enabled = vm.canGenerate, icon = RecallIcons.Sparkle)

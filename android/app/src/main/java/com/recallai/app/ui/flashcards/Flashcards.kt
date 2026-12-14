@@ -1,6 +1,12 @@
 package com.recallai.app.ui.flashcards
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,6 +57,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.recallai.app.AppContainer
 import com.recallai.app.R
+import com.recallai.app.ui.components.bottomBar
 import com.recallai.app.ui.AiConsentGate
 import com.recallai.app.ui.MaterialInput
 import com.recallai.app.ui.Routes
@@ -159,7 +166,7 @@ fun FlashcardCreateScreen(nav: NavController, quizId: String, attemptId: String)
                         Spacer(Modifier.height(20.dp))
                     }
                 }
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+                Column(Modifier.bottomBar().padding(20.dp)) {
                     PrimaryButton(stringResource(if (vm.error != null && vm.fromQuiz) R.string.action_retry else R.string.cards_generate), { vm.generate(go) },
                         enabled = vm.fromQuiz || vm.topic.isNotBlank() || vm.notes.isNotBlank(), icon = RecallIcons.Sparkle)
                 }
@@ -245,11 +252,23 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                 Spacer(Modifier.height(8.dp))
                 ProgressBar(if (vm.totalInSession == 0) 0f else done.toFloat() / vm.totalInSession, Modifier.widthIn(max = 520.dp))
                 Spacer(Modifier.height(24.dp))
-                FlipCard(card, vm.flipped, { vm.flipped = !vm.flipped; haptics(false) }, Modifier.widthIn(max = 520.dp).weight(1f, fill = false))
+                val reduced = LocalRecallPrefs.current.reducedMotion
+                AnimatedContent(
+                    targetState = card,
+                    contentKey = { it.id + "-" + it.srs.totalReviews },
+                    transitionSpec = {
+                        if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                        else (slideInHorizontally(tween(300)) { it / 3 } + fadeIn(tween(300))) togetherWith (slideOutHorizontally(tween(220)) { -it / 3 } + fadeOut(tween(180)))
+                    },
+                    modifier = Modifier.widthIn(max = 520.dp).weight(1f),
+                    label = "card",
+                ) { shown ->
+                    FlipCard(shown, vm.flipped && shown.id == card.id, { vm.flipped = !vm.flipped; haptics(false) })
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.cards_tap_to_flip), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
             }
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.bottomBar().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (vm.flipped) {
                     SecondaryButton(stringResource(R.string.cards_not_yet), { haptics(true); vm.answer(false) }, Modifier.weight(1f), icon = RecallIcons.Retry)
                     PrimaryButton(stringResource(R.string.cards_known), { vm.answer(true) }, Modifier.weight(1f), icon = RecallIcons.Check)
@@ -270,8 +289,7 @@ private fun FlipCard(card: Flashcard, flipped: Boolean, onFlip: () -> Unit, modi
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
-            .fillMaxWidth()
-            .aspectRatio(0.78f)
+            .fillMaxSize()
             .graphicsLayer { rotationY = rotation; cameraDistance = 14f * density }
             .shadow(10.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
             .clip(shape)
@@ -382,7 +400,7 @@ fun DeckEditScreen(nav: NavController, deckId: String) {
                     Spacer(Modifier.height(20.dp))
                 }
             }
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+            Column(Modifier.bottomBar().padding(20.dp)) {
                 PrimaryButton(stringResource(R.string.action_save), { vm.save { nav.popBackStack() } })
             }
         }

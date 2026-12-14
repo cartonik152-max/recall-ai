@@ -48,6 +48,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.recallai.app.AppContainer
 import com.recallai.app.R
+import com.recallai.app.ui.components.bottomBar
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.StudyOps
 import com.recallai.app.ui.appViewModel
@@ -62,6 +63,8 @@ import com.recallai.app.ui.components.RecallTextField
 import com.recallai.app.ui.components.RoundIconButton
 import com.recallai.app.ui.components.SecondaryButton
 import com.recallai.app.ui.components.rememberHaptics
+import com.recallai.app.ui.components.popOnChange
+import com.recallai.app.ui.components.shakeOnChange
 import com.recallai.app.ui.theme.LocalRecallPrefs
 import com.recallai.app.ui.theme.RecallColors
 import com.recallai.app.ui.theme.RecallIcons
@@ -244,7 +247,7 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                 }
             }
 
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+            Column(Modifier.bottomBar().padding(20.dp)) {
                 when (vm.phase) {
                     Phase.ANSWERING -> PrimaryButton(stringResource(if (exam && vm.isLast) R.string.quiz_finish else if (exam) R.string.quiz_next else R.string.quiz_check), {
                         vm.check(onFeedback = { v -> haptics(v == Verdict.INCORRECT) }) {
@@ -282,7 +285,8 @@ private fun FeedbackPanel(vm: QuizPlayViewModel, onReport: () -> Unit) {
     val a = vm.last ?: return
     val selfGrade = vm.phase == Phase.SELF_GRADE
     val (bg, fg) = verdictColors(a.verdict)
-    RecallCard(color = bg, borderColor = bg) {
+    val motion = if (a.verdict == Verdict.INCORRECT) Modifier.shakeOnChange(a.questionId) else Modifier.popOnChange(a.questionId + a.verdict)
+    RecallCard(motion, color = bg, borderColor = bg) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
             Icon(if (a.verdict == Verdict.CORRECT) RecallIcons.Check else if (selfGrade) RecallIcons.Bulb else RecallIcons.Cross, null, tint = fg, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(8.dp))

@@ -49,7 +49,6 @@ class RecallApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        container.settings.applyLanguage()
         container.start()
     }
 }

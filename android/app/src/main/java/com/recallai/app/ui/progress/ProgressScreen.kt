@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.recallai.app.R
+import com.recallai.app.ui.components.appear
 import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.components.BarChart
@@ -66,18 +67,18 @@ fun ProgressScreen(nav: NavController) {
                         PrimaryButton(stringResource(R.string.home_recommend_start), { nav.navigate(Routes.quizNew()) })
                         return@ContentColumn
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.appear(0), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         StatTile(stringResource(R.string.stat_time), formatDuration(s.totalActiveSeconds), RecallIcons.Clock, Modifier.weight(1f))
                         StatTile(stringResource(R.string.stat_accuracy), s.quizAccuracy?.let { "${(it * 100).roundToInt()}%" } ?: stringResource(R.string.stat_none), RecallIcons.Target, Modifier.weight(1f), RecallColors.SoftYellow, RecallColors.YellowText)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.appear(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         StatTile(stringResource(R.string.stat_questions), s.questionsAnswered.toString(), RecallIcons.Quiz, Modifier.weight(1f), RecallColors.SoftYellow, RecallColors.YellowText)
                         StatTile(stringResource(R.string.stat_mastered), "${s.flashcardsMastered}/${s.totalFlashcards}", RecallIcons.Cards, Modifier.weight(1f))
                     }
 
                     SectionLabel(stringResource(R.string.progress_week), Modifier.padding(top = 18.dp))
-                    RecallCard {
+                    RecallCard(Modifier.appear(2)) {
                         val minutes = s.last7Days.map { it.seconds / 60f }
                         BarChart(
                             minutes, s.last7Days.map { it.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale) },
@@ -91,7 +92,7 @@ fun ProgressScreen(nav: NavController) {
 
                     if (s.subjects.isNotEmpty()) {
                         SectionLabel(stringResource(R.string.progress_subjects), Modifier.padding(top = 18.dp))
-                        RecallCard {
+                        RecallCard(Modifier.appear(3)) {
                             s.subjects.take(8).forEachIndexed { i, sub ->
                                 if (i > 0) Spacer(Modifier.height(14.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,7 +110,7 @@ fun ProgressScreen(nav: NavController) {
 
                     if (s.frequentlyMissed.isNotEmpty()) {
                         SectionLabel(stringResource(R.string.progress_misunderstood), Modifier.padding(top = 18.dp))
-                        RecallCard {
+                        RecallCard(Modifier.appear(4)) {
                             s.frequentlyMissed.forEachIndexed { i, m ->
                                 if (i > 0) Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {

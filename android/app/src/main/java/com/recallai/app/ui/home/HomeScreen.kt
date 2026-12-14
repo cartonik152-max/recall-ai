@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.recallai.app.R
+import com.recallai.app.ui.components.appear
 import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.components.Badge
@@ -63,7 +64,7 @@ fun HomeScreen(nav: NavController) {
     RecallBackground {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(20.dp)) {
             ContentColumn {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.appear(0), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(if (hour < 12) R.string.home_morning else if (hour < 18) R.string.home_afternoon else R.string.home_evening),
                             style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
@@ -71,7 +72,7 @@ fun HomeScreen(nav: NavController) {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                PlanStrip(plan, onClick = { nav.navigate(Routes.PAYWALL) })
+                Box(Modifier.appear(1)) { PlanStrip(plan, onClick = { nav.navigate(Routes.PAYWALL) }) }
                 if (streak > 1) {
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -83,13 +84,13 @@ fun HomeScreen(nav: NavController) {
                 Spacer(Modifier.height(20.dp))
 
                 // One primary action: the recommended next step from real activity.
-                RecommendationCard(rec, onClick = {
+                Box(Modifier.appear(2)) { RecommendationCard(rec, onClick = {
                     when (rec) {
                         is ProgressCalculator.Recommendation.ReviewWeakness -> nav.navigate(Routes.quizNew(rec.concept, rec.subject))
                         is ProgressCalculator.Recommendation.ReviewDeck -> nav.navigate(Routes.cardsReview(rec.deckId, all = false))
                         ProgressCalculator.Recommendation.StartSomething -> nav.navigate(Routes.quizNew())
                     }
-                })
+                }) }
 
                 if (resume != null) {
                     Spacer(Modifier.height(12.dp))
@@ -116,9 +117,9 @@ fun HomeScreen(nav: NavController) {
                         Tile(R.string.feature_panic, R.string.feature_panic_desc, RecallIcons.Panic, RecallColors.SoftYellow, RecallColors.YellowText, highlight = true) { nav.navigate(Routes.panic()) },
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        tiles.chunked(cols).forEach { row ->
+                        tiles.chunked(cols).forEachIndexed { r, row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                row.forEach { t -> FeatureTile(t, Modifier.weight(1f).testTag("tile_${t.title}")) }
+                                row.forEachIndexed { i, t -> FeatureTile(t, Modifier.weight(1f).appear(3 + r * cols + i).testTag("tile_${t.title}")) }
                             }
                         }
                     }
