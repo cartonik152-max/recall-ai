@@ -558,11 +558,9 @@ fun DisclosureBanner(text: String, modifier: Modifier = Modifier) {
 fun StatTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier, bg: Color = RecallColors.SoftGreen, fg: Color = RecallColors.GreenText) {
     val solid = bg == RecallColors.DeepGreen || bg == RecallColors.Ink || bg == RecallColors.Orange || bg == RecallColors.Green
     RecallCard(modifier, color = if (solid) bg else RecallColors.Card, padding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (solid) Color.White.copy(alpha = 0.85f) else RecallColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(icon, null, tint = if (solid) Color.White.copy(alpha = 0.85f) else fg, modifier = Modifier.size(16.dp))
-        }
+        Icon(icon, null, tint = if (solid) Color.White.copy(alpha = 0.85f) else fg, modifier = Modifier.size(18.dp))
         Spacer(Modifier.height(10.dp))
         Text(value, style = MaterialTheme.typography.headlineMedium, color = if (solid) Color.White else RecallColors.Text, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = if (solid) Color.White.copy(alpha = 0.85f) else RecallColors.TextSecondary, maxLines = 2)
     }
 }

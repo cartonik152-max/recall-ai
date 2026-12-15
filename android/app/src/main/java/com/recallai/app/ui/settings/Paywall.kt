@@ -180,7 +180,7 @@ fun PaywallScreen(nav: NavController) {
                         Spacer(Modifier.height(12.dp))
 
                         // details
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(RecallColors.Secondary).border(1.dp, RecallColors.Border, RoundedCornerShape(26.dp)).padding(18.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(RecallColors.Background).border(1.dp, RecallColors.Border, RoundedCornerShape(26.dp)).padding(18.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                                 PriceBlock(plan, offer, availability, Modifier.weight(1f), reduced)
                                 if (annual != null) {
@@ -268,7 +268,7 @@ private fun PlanTitle(plan: Plan, current: Plan, glow: Color, reduced: Boolean) 
 @Composable
 private fun PlanTabs(selected: Int, onSelect: (Int) -> Unit) {
     BoxWithConstraints(
-        Modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(RecallColors.Secondary).border(1.dp, RecallColors.Border, CircleShape).padding(4.dp),
+        Modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(RecallColors.Background).border(1.dp, RecallColors.Border, CircleShape).padding(4.dp),
     ) {
         val w = maxWidth / 3
         val x by animateDpAsState(w * selected, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "knob")

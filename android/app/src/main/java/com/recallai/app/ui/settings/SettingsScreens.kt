@@ -230,7 +230,7 @@ fun SettingsScreen(nav: NavController) {
 /** White rounded group of rows, like an iOS-style settings sheet. */
 @Composable
 private fun Group(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    RecallCard(padding = 0.dp) { Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content) }
+    RecallCard(Modifier.fillMaxWidth(), padding = 0.dp) { Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), content = content) }
 }
 
 /** Round dark icon chip in front of a settings row. */
