@@ -1,0 +1,16 @@
+name: Backend smoke test (manual)
+on:
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the live backend like the app does
+        run: |
+          B=https://recall-ai-backend.recall-ai-app.workers.dev
+          ID="smoke-$(date +%s)"
+          echo "== health"; curl -s -m 20 "$B/v1/health"; echo
+          q='{"topic":"Fotosynteza","subject":"Biologia","difficulty":"MEDIUM","count":5,"level":"HIGH_SCHOOL","lang":"pl","ageBand":"16_17","types":["MULTIPLE_CHOICE","SHORT_ANSWER"],"focusConcepts":[],"avoidPrompts":[]}'
+          echo "== quiz"; curl -s -m 120 -o out.json -w "HTTP %{http_code} in %{time_total}s\n" -H "content-type: application/json" -H "x-install-id: $ID" -d "$q" "$B/v1/quiz"; head -c 600 out.json; echo
+          f='{"topic":"Fotosynteza","subject":"Biologia","count":5,"level":"HIGH_SCHOOL","lang":"pl","ageBand":"16_17","focusConcepts":[]}'
+          echo "== flashcards"; curl -s -m 120 -o out2.json -w "HTTP %{http_code} in %{time_total}s\n" -H "content-type: application/json" -H "x-install-id: $ID" -d "$f" "$B/v1/flashcards"; head -c 400 out2.json; echo
