@@ -24,7 +24,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** One purchasable option as shown on the paywall (price text comes from Google Play, never hard-coded). */
-data class PlanOffer(val plan: Plan, val basePlanId: String, val formattedPrice: String, val billingPeriod: String, val details: ProductDetails, val offerToken: String)
+data class PlanOffer(
+    val plan: Plan,
+    val basePlanId: String,
+    val formattedPrice: String,
+    val billingPeriod: String,
+    val details: ProductDetails,
+    val offerToken: String,
+    /** Price in micros and ISO currency, from Google Play. Used only to compare monthly vs yearly. */
+    val priceMicros: Long = 0L,
+    val currencyCode: String = "",
+)
 
 enum class BillingAvailability { CONNECTING, AVAILABLE, UNAVAILABLE }
 
@@ -98,7 +108,7 @@ class BillingManager(context: Context, private val scope: CoroutineScope) : Purc
                     .filter { it.offerId == null }
                     .mapNotNull { offer ->
                         val phase = offer.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null
-                        PlanOffer(plan, offer.basePlanId, phase.formattedPrice, phase.billingPeriod, details, offer.offerToken)
+                        PlanOffer(plan, offer.basePlanId, phase.formattedPrice, phase.billingPeriod, details, offer.offerToken, phase.priceAmountMicros, phase.priceCurrencyCode)
                     }
             }.sortedWith(compareBy<PlanOffer> { it.plan.ordinal }.thenBy { it.billingPeriod })
         }

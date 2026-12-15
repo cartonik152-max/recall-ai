@@ -51,8 +51,6 @@ import androidx.navigation.NavController
 import com.recallai.app.BuildConfig
 import com.recallai.app.R
 import com.recallai.app.ui.components.appear
-import com.recallai.app.billing.BillingAvailability
-import com.recallai.app.billing.PlanOffer
 import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
 import com.recallai.app.ui.components.Badge
@@ -202,78 +200,6 @@ private fun LinkRow(title: String, icon: ImageVector, danger: Boolean = false, o
         Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.titleSmall, color = if (danger) RecallColors.CoralText else RecallColors.Text, modifier = Modifier.weight(1f))
         Icon(RecallIcons.Chevron, null, tint = RecallColors.TextSecondary, modifier = Modifier.size(18.dp))
-    }
-}
-
-/* ================================================================ paywall */
-
-@Composable
-fun PaywallScreen(nav: NavController) {
-    val c = LocalContainer.current
-    val context = LocalContext.current
-    val plan by c.plan.collectAsStateWithLifecycle()
-    val offers by c.billing.offers.collectAsStateWithLifecycle()
-    val availability by c.billing.availability.collectAsStateWithLifecycle()
-
-    RecallBackground {
-        Column(Modifier.fillMaxSize()) {
-            ScreenHeader(stringResource(R.string.paywall_title), onBack = { nav.popBackStack() })
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                ContentColumn {
-                    Text(stringResource(R.string.paywall_subtitle), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary)
-                    Spacer(Modifier.height(14.dp))
-                    if (availability == BillingAvailability.UNAVAILABLE) { MessageCard(stringResource(R.string.paywall_unavailable), tone = Tone.WARN); Spacer(Modifier.height(12.dp)) }
-
-                    Box(Modifier.appear(0)) { PlanCard(Plan.FREE, plan, listOfNotNull(R.string.pf_quiz_limited, R.string.pf_practice, R.string.pf_text_teacher, R.string.pf_video_trial.takeIf { BuildConfig.VIDEO_TRIAL }, R.string.pf_panic, R.string.pf_ads), emptyList(), availability, null) }
-                    Spacer(Modifier.height(12.dp))
-                    Box(Modifier.appear(1)) { PlanCard(Plan.PRO, plan, listOf(R.string.pf_more_ai, R.string.pf_voice, R.string.pf_photo_pdf, R.string.pf_personal, R.string.pf_no_ads), offers.filter { it.plan == Plan.PRO }, availability) { o ->
-                        (context as? Activity)?.let { c.billing.launchPurchase(it, o) }
-                    } }
-                    Spacer(Modifier.height(12.dp))
-                    Box(Modifier.appear(2)) { PlanCard(Plan.ULTRA, plan, listOf(R.string.pf_all_pro, R.string.pf_video, R.string.pf_highest, R.string.pf_no_ads), offers.filter { it.plan == Plan.ULTRA }, availability) { o ->
-                        (context as? Activity)?.let { c.billing.launchPurchase(it, o) }
-                    } }
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.paywall_terms), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
-                    Spacer(Modifier.height(24.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlanCard(p: Plan, current: Plan, features: List<Int>, offers: List<PlanOffer>, availability: BillingAvailability, onBuy: ((PlanOffer) -> Unit)?) {
-    val highlight = p == Plan.PRO
-    RecallCard(color = if (highlight) RecallColors.SoftGreen.copy(alpha = 0.45f) else RecallColors.Card, borderColor = if (highlight) RecallColors.Green else RecallColors.Border) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(planName(p)), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            if (p == current) Badge(stringResource(R.string.paywall_current), RecallColors.SoftGreen, RecallColors.GreenText)
-        }
-        if (p == Plan.FREE) Text(stringResource(R.string.paywall_price_free), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.height(10.dp))
-        features.forEach { f ->
-            Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(f), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        if (onBuy != null && p != current) {
-            Spacer(Modifier.height(12.dp))
-            when {
-                availability != BillingAvailability.AVAILABLE -> Unit
-                offers.isEmpty() -> Text(stringResource(R.string.paywall_loading), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
-                else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    offers.forEach { o ->
-                        // Price text comes from Google Play (localised, tax-inclusive). Never hard-coded.
-                        val period = stringResource(if (o.billingPeriod == "P1Y") R.string.paywall_yearly else R.string.paywall_monthly)
-                        PrimaryButton("${stringResource(R.string.paywall_subscribe)} · ${o.formattedPrice} / $period", { onBuy(o) },
-                            color = if (p == Plan.ULTRA) RecallColors.Yellow else RecallColors.DeepGreen, contentColor = if (p == Plan.ULTRA) RecallColors.Text else Color.White)
-                    }
-                }
-            }
-        }
     }
 }
 
