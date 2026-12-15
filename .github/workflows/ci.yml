@@ -63,7 +63,7 @@ jobs:
         env:
           # Optional: set a repository variable to point debug builds at your backend.
           RECALL_API_BASE_URL: ${{ vars.RECALL_API_BASE_URL }}
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
 
       - name: Lint
         run: |
