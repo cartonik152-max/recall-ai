@@ -29,7 +29,7 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
 | `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
 | `SIMLI_FACES` | yes | `stem:<Anna faceId>,humanities:<Sarah faceId>,default:<Anna faceId>` |
-| `PLAY_PACKAGE_NAME` | no | `com.recallai.app` |
+| `PLAY_PACKAGE_NAME` | no | `app.recallai.study` (the applicationId; the Kotlin namespace stays com.recallai.app) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | yes | Service account with Play Console "View financial data" access |
 | `ENVIRONMENT` | no | `production` (default) or `development` |
 | `DEV_PLAN_OVERRIDE` | no | Development only: treat every caller as FREE/PRO/ULTRA. Ignored in production. |

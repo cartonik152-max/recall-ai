@@ -27,7 +27,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.recallai.app"
+        applicationId = "app.recallai.study"
         minSdk = 26
         targetSdk = 36
         versionCode = 2
