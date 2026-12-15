@@ -2,8 +2,14 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
+// Compile for Java 17 with whatever JDK runs Gradle (17, 21, ...), so no extra JDK has to be installed.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 kotlin {
-    jvmToolchain(17)
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 dependencies {
