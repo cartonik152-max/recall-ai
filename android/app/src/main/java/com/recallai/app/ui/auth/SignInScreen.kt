@@ -236,14 +236,14 @@ fun SignInScreen(openLegal: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.height(18.dp))
                                 Tactile(
-                                    Modifier.appear(8).fillMaxWidth().heightIn(min = 54.dp).testTag("auth_google"), CircleShape,
-                                    face = RecallColors.Card, lip = RecallColors.BorderDark, border = RecallColors.Border, depth = 3.dp, enabled = !busy,
+                                    Modifier.appear(8).fillMaxWidth().heightIn(min = 54.dp).testTag("auth_google"), com.recallai.app.ui.components.RecallShapes.Button,
+                                    face = RecallColors.Card, lip = RecallColors.BorderDark, border = RecallColors.BorderDark, depth = 4.dp, enabled = !busy,
                                     onClick = { (context as? Activity)?.let { a -> run { c.auth.signInWithGoogle(a) } } },
                                 ) {
                                     Row(Modifier.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(GoogleG, null, tint = Color.Unspecified, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(12.dp))
-                                        Text(stringResource(R.string.auth_google), style = MaterialTheme.typography.labelLarge, color = RecallColors.Text)
+                                        Text(stringResource(R.string.auth_google), style = com.recallai.app.ui.components.buttonLabelStyle().copy(letterSpacing = 0.sp), color = RecallColors.Text)
                                     }
                                 }
                             }
@@ -320,16 +320,16 @@ private fun GlassField(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val reduced = LocalRecallPrefs.current.reducedMotion
-    val border by animateColorAsState(if (focused) RecallColors.DeepGreen.copy(alpha = 0.75f) else RecallColors.Border, tween(if (reduced) 0 else 180), label = "fieldBorder")
-    val fill by animateColorAsState(if (focused) RecallColors.SoftGreen.copy(alpha = 0.45f) else RecallColors.Text.copy(alpha = 0.035f), tween(if (reduced) 0 else 180), label = "fieldFill")
-    val shape = RoundedCornerShape(18.dp)
+    val border by animateColorAsState(if (focused) RecallColors.Green else RecallColors.BorderDark, tween(if (reduced) 0 else 180), label = "fieldBorder")
+    val fill by animateColorAsState(if (focused) RecallColors.Card else RecallColors.Card, tween(if (reduced) 0 else 180), label = "fieldFill")
+    val shape = RoundedCornerShape(16.dp)
     BasicTextField(
         value, onChange, modifier.fillMaxWidth(),
         singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = RecallColors.Text),
         keyboardOptions = keyboard, keyboardActions = actions, visualTransformation = transformation,
         interactionSource = interaction, cursorBrush = SolidColor(RecallColors.DeepGreen),
         decorationBox = { inner ->
-            Row(Modifier.clip(shape).background(fill).border(1.5.dp, border, shape).heightIn(min = 56.dp).padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clip(shape).background(fill).border(2.dp, border, shape).heightIn(min = 56.dp).padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = RecallColors.TextSecondary.copy(alpha = 0.65f))
                     inner()

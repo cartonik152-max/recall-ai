@@ -236,7 +236,7 @@ private fun Group(content: @Composable androidx.compose.foundation.layout.Column
 /** Round dark icon chip in front of a settings row. */
 @Composable
 private fun IconChip(icon: ImageVector, danger: Boolean = false) {
-    Box(Modifier.size(32.dp).clip(CircleShape).background(if (danger) RecallColors.SoftCoral else RecallColors.Ink), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(if (danger) RecallColors.SoftCoral else RecallColors.Ink), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = if (danger) RecallColors.CoralText else Color.White, modifier = Modifier.size(16.dp))
     }
 }

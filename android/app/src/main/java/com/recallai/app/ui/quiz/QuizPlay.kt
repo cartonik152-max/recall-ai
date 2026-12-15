@@ -302,13 +302,13 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
             }
 
             // Bottom: action button, or the feedback banner sliding up after an answer.
-            Box(Modifier.bottomBar()) {
+            Box(Modifier.fillMaxWidth()) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = revealed,
                     enter = if (reduced) fadeIn(tween(0)) else slideInVertically(tween(280)) { it } + fadeIn(tween(200)),
                     exit = fadeOut(tween(120)),
                 ) { FeedbackBanner(vm, onReport = { reporting = true }, onContinue = { if (vm.isLast) finish() else vm.advance() }) }
-                if (!revealed) Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (!revealed) Column(Modifier.bottomBar().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val needsButton = exam || q.type == QuestionType.SHORT_ANSWER || vm.phase == Phase.CHECKING
                     if (needsButton) PrimaryButton(
                         stringResource(when { vm.phase == Phase.CHECKING -> R.string.quiz_checking; exam && vm.isLast -> R.string.quiz_finish; exam -> R.string.quiz_next; else -> R.string.quiz_check }),
@@ -334,36 +334,26 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
 @Composable
 private fun AnswerTile(text: String, selected: Boolean, reveal: Boolean, isCorrect: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val haptics = rememberHaptics()
-    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val state = when {
         reveal && isCorrect -> 2
         reveal && selected -> 3
         selected -> 1
         else -> 0
     }
-    val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.DeepGreen; else -> RecallColors.Border }, tween(200), label = "tileBorder")
-    val bg by animateColorAsState(when (state) { 2 -> RecallColors.SoftGreen; 3 -> RecallColors.SoftCoral; 1 -> RecallColors.SoftGreen; else -> RecallColors.Card }, tween(200), label = "tileBg")
+    val edge by animateColorAsState(when (state) { 3 -> RecallColors.Coral; 0 -> RecallColors.BorderDark; else -> RecallColors.Green }, tween(180), label = "tileEdge")
+    val bg by animateColorAsState(when (state) { 3 -> RecallColors.SoftCoral; 0 -> RecallColors.Card; else -> RecallColors.SoftGreen }, tween(180), label = "tileBg")
+    val fg = when (state) { 3 -> RecallColors.CoralText; 0 -> RecallColors.Text; else -> RecallColors.GreenText }
     val motion = when (state) { 3 -> Modifier.shakeOnChange(state); 2 -> Modifier.popOnChange(if (reveal) state else null); else -> Modifier }
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier.then(motion).heightIn(min = 54.dp).pressScale(interaction, enabled).semantics { this.selected = selected }
-            .clip(shape).background(bg).border(if (state == 0) 1.dp else 1.5.dp, border, shape)
-            .clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    com.recallai.app.ui.components.Tactile(
+        modifier.then(motion).heightIn(min = 58.dp).semantics { this.selected = selected },
+        com.recallai.app.ui.components.RecallShapes.Button, face = bg, lip = edge, border = edge, depth = 4.dp,
+        enabled = enabled, onClick = { haptics(false); onClick() }, role = Role.RadioButton, contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(20.dp).clip(CircleShape)
-                .border(1.5.dp, when (state) { 0 -> RecallColors.BorderDark; 3 -> RecallColors.Coral; else -> RecallColors.DeepGreen }, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (state == 1 || state == 2) Box(Modifier.size(10.dp).clip(CircleShape).background(RecallColors.DeepGreen))
-            if (state == 3) Box(Modifier.size(10.dp).clip(CircleShape).background(RecallColors.Coral))
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (state == 2) { Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+            if (state == 3) { Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+            Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp), color = fg, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
-        Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
-        if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
-        if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -374,19 +364,20 @@ private fun FeedbackBanner(vm: QuizPlayViewModel, onReport: () -> Unit, onContin
     val a = vm.last ?: return
     val selfGrade = vm.phase == Phase.SELF_GRADE
     val (bg, fg) = if (selfGrade) RecallColors.SoftYellow to RecallColors.YellowText else verdictColors(a.verdict)
+    // Duolingo-style result panel: full width, docked to the bottom, one big button.
     Column(
-        Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 440.dp)
-            .padding(horizontal = 20.dp, vertical = 14.dp)
-            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
-            .clip(RoundedCornerShape(20.dp)).background(bg)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(bg)
+            .navigationBarsPadding()
+            .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 520.dp)
+            .padding(horizontal = 20.dp, vertical = 18.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).clip(CircleShape).background(RecallColors.Card), contentAlignment = Alignment.Center) {
-                Icon(if (a.verdict == Verdict.CORRECT) RecallIcons.Check else if (selfGrade) RecallIcons.Bulb else RecallIcons.Cross, null, tint = fg, modifier = Modifier.size(16.dp))
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(RecallColors.Card), contentAlignment = Alignment.Center) {
+                Icon(if (a.verdict == Verdict.CORRECT) RecallIcons.Check else if (selfGrade) RecallIcons.Bulb else RecallIcons.Cross, null, tint = fg, modifier = Modifier.size(20.dp))
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(when { selfGrade -> R.string.quiz_unverified_title; a.verdict == Verdict.CORRECT -> R.string.quiz_correct; else -> R.string.quiz_incorrect }),
                 style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f),
@@ -405,7 +396,7 @@ private fun FeedbackBanner(vm: QuizPlayViewModel, onReport: () -> Unit, onContin
             PrimaryButton(stringResource(R.string.quiz_self_right), { vm.selfGrade(true) }, Modifier.weight(1f))
         } else PrimaryButton(
             stringResource(if (vm.isLast) R.string.quiz_finish else R.string.action_continue), onContinue,
-            Modifier.align(Alignment.End).widthIn(max = 170.dp),
+            Modifier.fillMaxWidth(),
             color = if (a.verdict == Verdict.CORRECT) RecallColors.DeepGreen else RecallColors.CoralText,
         )
     }

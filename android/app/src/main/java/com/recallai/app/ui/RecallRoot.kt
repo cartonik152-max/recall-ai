@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -197,35 +198,35 @@ private fun NavHostController.switchTab(route: String) {
     }
 }
 
-/** Compact floating nav bar: a raised pill with a sliding highlight under the active tab. */
+/** Flat tab bar on a hairline, Duolingo-style: the active tab sits in an outlined rounded square. */
 @Composable
 private fun RecallBottomBar(nav: NavHostController, current: String?) {
     val reduced = LocalRecallPrefs.current.reducedMotion
-    val shape = RoundedCornerShape(24.dp)
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxWidth().background(RecallColors.Card)) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(RecallColors.Border))
         Row(
-            Modifier.widthIn(max = 420.dp).fillMaxWidth()
-                .shadow(14.dp, shape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
-                .clip(shape).background(RecallColors.Card).border(1.dp, RecallColors.Border, shape)
-                .padding(6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            Modifier.fillMaxWidth().navigationBarsPadding().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 480.dp).fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TABS.forEach { tab ->
                 val selected = current == tab.route
-                val bg by animateColorAsState(if (selected) RecallColors.SoftGreen else Color.Transparent, tween(if (reduced) 0 else 200), label = "navBg")
-                val fg by animateColorAsState(if (selected) RecallColors.GreenText else RecallColors.TextSecondary, tween(if (reduced) 0 else 200), label = "navFg")
-                val scale by animateFloatAsState(if (selected && !reduced) 1.1f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "navIcon")
+                val bg by animateColorAsState(if (selected) RecallColors.SoftGreen else Color.Transparent, tween(if (reduced) 0 else 160), label = "navBg")
+                val edge by animateColorAsState(if (selected) RecallColors.Green else Color.Transparent, tween(if (reduced) 0 else 160), label = "navEdge")
+                val fg by animateColorAsState(if (selected) RecallColors.GreenText else RecallColors.TextSecondary, tween(if (reduced) 0 else 160), label = "navFg")
+                val scale by animateFloatAsState(if (selected && !reduced) 1.12f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "navIcon")
+                val shape = RoundedCornerShape(14.dp)
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(bg)
+                    Modifier.weight(1f).clip(shape).background(bg).border(2.dp, edge, shape)
                         .testTag("nav_${tab.route}")
                         .clickable(role = Role.Tab) { nav.switchTab(tab.route) }
                         .semantics { this.selected = selected }
                         .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(tab.icon, null, Modifier.size(22.dp).scale(scale), tint = fg)
+                    Icon(tab.icon, null, Modifier.size(24.dp).scale(scale), tint = fg)
                     Spacer(Modifier.height(2.dp))
-                    Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
+                    Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = fg, maxLines = 1)
                 }
             }
         }

@@ -162,9 +162,9 @@ fun PaywallScreen(nav: NavController) {
                     }
                     Column(
                         Modifier.appear(0).testTag("paywall_card")
-                            .shadow(24.dp, RoundedCornerShape(36.dp), ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
-                            .clip(RoundedCornerShape(36.dp)).background(RecallColors.Card)
-                            .border(1.dp, RecallColors.Border, RoundedCornerShape(36.dp))
+                            .shadow(24.dp, RoundedCornerShape(24.dp), ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow)
+                            .clip(RoundedCornerShape(24.dp)).background(RecallColors.Card)
+                            .border(1.dp, RecallColors.Border, RoundedCornerShape(24.dp))
                             .padding(horizontal = 20.dp, vertical = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -180,7 +180,7 @@ fun PaywallScreen(nav: NavController) {
                         Spacer(Modifier.height(12.dp))
 
                         // details
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(RecallColors.Background).border(1.dp, RecallColors.Border, RoundedCornerShape(26.dp)).padding(18.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(RecallColors.Background).border(1.dp, RecallColors.Border, RoundedCornerShape(20.dp)).padding(18.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                                 PriceBlock(plan, offer, availability, Modifier.weight(1f), reduced)
                                 if (annual != null) {
@@ -257,7 +257,7 @@ private fun PlanTitle(plan: Plan, current: Plan, glow: Color, reduced: Boolean) 
             if (b != null) {
                 Text(
                     stringResource(b), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = tint(glow, 0.55f),
-                    modifier = Modifier.padding(start = 10.dp).clip(CircleShape).background(glow.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(start = 10.dp).clip(RoundedCornerShape(8.dp)).background(glow.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
         }
@@ -268,16 +268,16 @@ private fun PlanTitle(plan: Plan, current: Plan, glow: Color, reduced: Boolean) 
 @Composable
 private fun PlanTabs(selected: Int, onSelect: (Int) -> Unit) {
     BoxWithConstraints(
-        Modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(RecallColors.Background).border(1.dp, RecallColors.Border, CircleShape).padding(4.dp),
+        Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(16.dp)).background(RecallColors.Background).border(2.dp, RecallColors.BorderDark, RoundedCornerShape(16.dp)).padding(4.dp),
     ) {
         val w = maxWidth / 3
         val x by animateDpAsState(w * selected, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "knob")
-        Box(Modifier.offset(x = x).width(w).fillMaxHeight().shadow(3.dp, CircleShape, ambientColor = RecallColors.Shadow, spotColor = RecallColors.Shadow).clip(CircleShape).background(RecallColors.Card))
+        Box(Modifier.offset(x = x).width(w).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(RecallColors.Card).border(2.dp, RecallColors.BorderDark, RoundedCornerShape(12.dp)))
         Row(Modifier.fillMaxSize().selectableGroup()) {
             Plan.entries.forEachIndexed { i, p ->
                 val m = CoinMetals[i]
                 Row(
-                    Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
                         .selectable(selected = i == selected, role = Role.Tab, onClick = { onSelect(i) })
                         .testTag("paywall_tab_${p.name.lowercase()}"),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -332,7 +332,7 @@ private fun PriceBlock(plan: Plan, offer: PlanOffer?, availability: BillingAvail
 @Composable
 private fun YearlySwitch(checked: Boolean, savePercent: Int?, glow: Color, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.clip(CircleShape).toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.clip(RoundedCornerShape(12.dp)).toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.paywall_yearly), style = MaterialTheme.typography.labelMedium, color = RecallColors.TextSecondary)
@@ -361,12 +361,12 @@ private fun Cta(plan: Plan, current: Plan, offer: PlanOffer?, availability: Bill
     val face = if (enabled) RecallColors.Text else lerp(RecallColors.Text, RecallColors.Background, 0.6f)
     Tactile(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("paywall_cta")
-            .shadow(if (enabled) 16.dp else 0.dp, CircleShape, ambientColor = glow, spotColor = glow),
-        CircleShape, face = face, lip = if (enabled) Color.Black else lerp(Color.Black, RecallColors.Background, 0.6f),
+            .shadow(if (enabled) 16.dp else 0.dp, RoundedCornerShape(16.dp), ambientColor = glow, spotColor = glow),
+        RoundedCornerShape(16.dp), face = face, lip = if (enabled) Color.Black else lerp(Color.Black, RecallColors.Background, 0.6f),
         depth = 4.dp, enabled = enabled, onClick = onClick,
     ) {
         AnimatedContent(label, label = "cta") { l ->
-            Text(l, style = MaterialTheme.typography.labelLarge, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
+            Text(l.uppercase(), style = com.recallai.app.ui.components.buttonLabelStyle(), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
         }
     }
 }

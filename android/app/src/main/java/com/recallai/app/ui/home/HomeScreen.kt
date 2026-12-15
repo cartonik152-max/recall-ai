@@ -98,7 +98,7 @@ fun HomeScreen(nav: NavController) {
                 if (streak > 1) {
                     Spacer(Modifier.height(10.dp))
                     Row(
-                        Modifier.clip(CircleShape).background(RecallColors.SoftYellow).padding(horizontal = 12.dp, vertical = 6.dp),
+                        Modifier.clip(com.recallai.app.ui.components.RecallShapes.Small).background(RecallColors.SoftYellow).padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(RecallIcons.Flame, null, tint = RecallColors.YellowText, modifier = Modifier.size(16.dp))
@@ -217,16 +217,19 @@ private fun ListRow(title: String, subtitle: String, icon: ImageVector, modifier
 @Composable
 private fun PlanPill(plan: Plan, onClick: () -> Unit) {
     val free = plan == Plan.FREE
-    Row(
-        Modifier.clip(CircleShape).background(if (free) RecallColors.DeepGreen else RecallColors.SoftGreen)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val face = if (free) RecallColors.DeepGreen else RecallColors.SoftGreen
+    com.recallai.app.ui.components.Tactile(
+        Modifier, com.recallai.app.ui.components.RecallShapes.Chip, face = face,
+        lip = if (free) com.recallai.app.ui.components.darken(face, 0.32f) else RecallColors.Green,
+        border = if (free) null else RecallColors.Green, depth = 3.dp, onClick = onClick,
     ) {
-        Icon(RecallIcons.Star, null, tint = if (free) RecallColors.Yellow else RecallColors.GreenText, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(
-            stringResource(if (free) R.string.home_upgrade else when (plan) { Plan.PRO -> R.string.plan_pro; else -> R.string.plan_ultra }),
-            style = MaterialTheme.typography.labelMedium, color = if (free) Color.White else RecallColors.GreenText,
-        )
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(RecallIcons.Star, null, tint = if (free) RecallColors.Yellow else RecallColors.GreenText, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                stringResource(if (free) R.string.home_upgrade else when (plan) { Plan.PRO -> R.string.plan_pro; else -> R.string.plan_ultra }).uppercase(),
+                style = com.recallai.app.ui.components.buttonLabelStyle(), color = if (free) Color.White else RecallColors.GreenText,
+            )
+        }
     }
 }

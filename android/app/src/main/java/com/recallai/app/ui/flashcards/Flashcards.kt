@@ -311,10 +311,10 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
                 }
                 Text(stringResource(R.string.cards_swipe_hint), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(18.dp))
-                // Two round answer buttons, like Quizlet's ✕ / ✓.
-                Row(horizontalArrangement = Arrangement.spacedBy(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RoundAnswer(RecallIcons.Cross, stringResource(R.string.cards_not_yet), RecallColors.Card, RecallColors.CoralText, RecallColors.Coral) { haptics(true); vm.answer(false) }
-                    RoundAnswer(RecallIcons.Check, stringResource(R.string.cards_known), RecallColors.DeepGreen, androidx.compose.ui.graphics.Color.White, RecallColors.DeepGreen) { haptics(false); vm.answer(true) }
+                // Two chunky answer keys side by side, Duolingo-style.
+                Row(Modifier.fillMaxWidth().widthIn(max = 440.dp).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AnswerKey(RecallIcons.Cross, stringResource(R.string.cards_not_yet), RecallColors.Card, RecallColors.CoralText, RecallColors.BorderDark, Modifier.weight(1f)) { haptics(true); vm.answer(false) }
+                    AnswerKey(RecallIcons.Check, stringResource(R.string.cards_known), RecallColors.DeepGreen, androidx.compose.ui.graphics.Color.White, null, Modifier.weight(1f)) { haptics(false); vm.answer(true) }
                 }
                 Spacer(Modifier.navigationBarsPadding().height(28.dp))
             }
@@ -323,21 +323,23 @@ fun ReviewScreen(nav: NavController, deckId: String, all: Boolean) {
 }
 
 @Composable
-private fun RoundAnswer(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, bg: Color, fg: Color, border: Color, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Tactile(
-            Modifier.size(62.dp), androidx.compose.foundation.shape.CircleShape, face = bg,
-            lip = darken(border, 0.12f), border = if (bg == RecallColors.Card) border else null, depth = 4.dp,
-            onClick = onClick, onClickLabel = label,
-        ) { Icon(icon, label, tint = fg, modifier = Modifier.size(24.dp)) }
-        Spacer(Modifier.height(6.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)
+private fun AnswerKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, bg: Color, fg: Color, border: Color?, modifier: Modifier, onClick: () -> Unit) {
+    Tactile(
+        modifier.heightIn(min = 56.dp), com.recallai.app.ui.components.RecallShapes.Button, face = bg,
+        lip = border ?: darken(bg, 0.32f), border = border, depth = 4.dp,
+        onClick = onClick, onClickLabel = label,
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label.uppercase(), style = com.recallai.app.ui.components.buttonLabelStyle(), color = fg, maxLines = 1)
+        }
     }
 }
 
 @Composable
 private fun CountPill(count: Int, bg: Color, fg: Color) {
-    Box(Modifier.heightIn(min = 32.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(16.dp)).background(bg).padding(horizontal = 12.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.heightIn(min = 32.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(10.dp)).background(bg).padding(horizontal = 12.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
         Text(count.toString(), style = MaterialTheme.typography.titleSmall, color = fg)
     }
 }
