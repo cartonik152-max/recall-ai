@@ -10,6 +10,7 @@ jobs:
           B=https://recall-ai-backend.recall-ai-app.workers.dev
           ID=$(cat /proc/sys/kernel/random/uuid)
           echo "== health"; curl -s -m 20 "$B/v1/health"; echo
+          echo "== account"; curl -s -m 20 -H "x-install-id: $ID" "$B/v1/account"; echo
           q='{"topic":"Fotosynteza","subject":"Biologia","difficulty":"MEDIUM","count":5,"level":"HIGH_SCHOOL","lang":"pl","ageBand":"16_17","types":["MULTIPLE_CHOICE","SHORT_ANSWER"],"material":null,"focusConcepts":[],"avoidPrompts":[]}'
           echo "== quiz"; curl -s -m 120 -o out.json -w "HTTP %{http_code} in %{time_total}s\n" -H "content-type: application/json" -H "x-install-id: $ID" -d "$q" "$B/v1/quiz"; head -c 600 out.json; echo
           f='{"topic":"Fotosynteza","subject":"Biologia","count":5,"level":"HIGH_SCHOOL","lang":"pl","ageBand":"16_17","focusConcepts":[]}'
