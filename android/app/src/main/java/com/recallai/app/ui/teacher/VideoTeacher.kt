@@ -104,6 +104,8 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     /** Free lesson only: when the call must end (elapsedRealtime ms), and the seconds left for the badge. */
     var trialDeadline by remember { mutableLongStateOf(0L) }
     var trialLeft by remember { mutableIntStateOf(0) }
+    /** Short technical reason shown under the error, so problems can be reported and fixed. */
+    var failDetail by remember { mutableStateOf<String?>(null) }
 
     fun js(code: String) { webView?.evaluateJavascript(code, null) }
 
@@ -116,6 +118,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                     js("window.recall.start('${s.token.replace("'", "")}', '$ice')")
                 }
                 .onFailure { e ->
+                    failDetail = (e.message ?: e.javaClass.simpleName).take(200)
                     call = when ((e as? ApiException)?.kind) {
                         ApiException.Kind.NOT_CONFIGURED -> CallState.NOT_CONFIGURED
                         ApiException.Kind.PLAN_REQUIRED -> { c.settings.markVideoTrialUsed(); CallState.TRIAL_OVER }
@@ -126,8 +129,9 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
         }
     }
 
-    fun onEvent(type: String) {
+    fun onEvent(type: String, detail: String = "") {
         if (ended) return
+        if (type == "error" && detail.isNotBlank()) failDetail = "Simli: " + detail.take(200)
         when (type) {
             "ready" -> connect()
             "connected" -> call = CallState.CONNECTED
@@ -206,7 +210,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                         settings.allowContentAccess = false
                         settings.domStorageEnabled = false
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        addJavascriptInterface(VideoBridge { t, _ -> onEvent(t) }, "Android")
+                        addJavascriptInterface(VideoBridge { t, d -> onEvent(t, d) }, "Android")
                         webViewClient = object : WebViewClient() {
                             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true // no navigation away
@@ -230,7 +234,11 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
         Spacer(Modifier.height(12.dp))
         if (call == CallState.FAILED) {
             MessageCard(stringResource(R.string.video_failed), tone = Tone.ERROR, actionLabel = stringResource(R.string.action_retry)) {
-                reconnects = 0; call = CallState.CONNECTING; connect()
+                reconnects = 0; failDetail = null; call = CallState.CONNECTING; connect()
+            }
+            failDetail?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.video_failed_detail, it), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
             }
         }
         Spacer(Modifier.weight(1f))

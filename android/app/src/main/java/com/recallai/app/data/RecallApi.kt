@@ -76,7 +76,8 @@ class RecallApi(
             if (code in 200..299) {
                 Json.parseOrNull(text) ?: throw ApiException(ApiException.Kind.GENERIC, "Invalid response")
             } else {
-                throw mapError(code, Json.parseOrNull(text)?.get("error")?.str("code"))
+                val err = Json.parseOrNull(text)?.get("error")
+                throw mapError(code, err?.str("code"), err?.str("message"))
             }
         } catch (e: ApiException) {
             throw e
@@ -93,7 +94,7 @@ class RecallApi(
         }
     }
 
-    private fun mapError(status: Int, code: String?): ApiException = ApiException(
+    private fun mapError(status: Int, code: String?, message: String? = null): ApiException = ApiException(
         when (code) {
             "not_configured" -> ApiException.Kind.NOT_CONFIGURED
             "rate_limited" -> ApiException.Kind.RATE_LIMITED
@@ -106,6 +107,7 @@ class RecallApi(
             "bad_request" -> ApiException.Kind.BAD_REQUEST
             else -> if (status >= 500) ApiException.Kind.SERVICE else ApiException.Kind.GENERIC
         },
+        message?.takeIf { it.isNotBlank() }?.let { "HTTP $status: $it" } ?: "HTTP $status",
     )
 
     // ------------------------------------------------------------------ typed calls

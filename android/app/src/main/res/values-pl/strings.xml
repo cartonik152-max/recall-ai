@@ -340,4 +340,5 @@
     <string name="settings_app_id">ID aplikacji: %1$s</string>
     <string name="settings_app_id_copied">Skopiowano ✓ %1$s</string>
     <string name="settings_app_id_copy">Kopiuj ID aplikacji</string>
+    <string name="video_failed_detail">Szczegóły: %1$s</string>
 </resources>

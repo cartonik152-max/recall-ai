@@ -107,9 +107,16 @@ export async function createVideoSession(ctx: Ctx, req: { subject: string; quali
         streaming_height: size,
       }),
     });
-    if (!tokenRes.ok) throw new ApiError(502, "ai_unavailable", "The video teacher couldn't start. Please try again.");
+    if (!tokenRes.ok) {
+      const detail = (await tokenRes.text().catch(() => "")).slice(0, 300);
+      console.warn(`simli /compose/token failed: HTTP ${tokenRes.status} ${detail}`);
+      throw new ApiError(502, "ai_unavailable", `The video teacher couldn't start (Simli ${tokenRes.status}). Please try again.`);
+    }
     const token = (await tokenRes.json()) as { session_token?: string };
-    if (!token.session_token) throw new ApiError(502, "ai_unavailable", "The video teacher couldn't start. Please try again.");
+    if (!token.session_token) {
+      console.warn(`simli /compose/token: no session_token in ${JSON.stringify(token).slice(0, 200)}`);
+      throw new ApiError(502, "ai_unavailable", "The video teacher couldn't start (no Simli session). Please try again.");
+    }
 
     let iceServers: unknown = [{ urls: ["stun:stun.l.google.com:19302"] }];
     try {

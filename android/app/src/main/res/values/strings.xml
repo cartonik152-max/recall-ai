@@ -359,4 +359,5 @@
     <string name="settings_app_id">App ID: %1$s</string>
     <string name="settings_app_id_copied">Copied ✓ %1$s</string>
     <string name="settings_app_id_copy">Copy app ID</string>
+    <string name="video_failed_detail">Details: %1$s</string>
 </resources>
