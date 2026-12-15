@@ -92,6 +92,13 @@ test("quiz: generic requests are cached; private material never is", async () =>
   assert.equal(((await r.json()) as { groundedInMaterial: boolean }).groundedInMaterial, true);
 });
 
+test("quiz: material null is treated as no material (older app versions send it)", async () => {
+  const quiz = { title: "Cells", questions: [mcq("What organelle performs photosynthesis?", ["Chloroplast", "Nucleus", "Ribosome", "Vacuole"], 0, "organelles")] };
+  const up = fakeUpstream({ quiz: () => quiz, verification: verifierMarking() });
+  const r = await handle(req("/v1/quiz", { topic: "cells", count: 1, material: null }), baseEnv, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 200);
+});
+
 test("quotas: free plan limit enforced; failures are refunded", async () => {
   const up = fakeUpstream({ quiz: () => ({ title: "x", questions: [mcq("WRONG Only bad question here?", ["a", "b", "c"], 0)] }), verification: verifierMarking() });
   const store = new MemoryStore();

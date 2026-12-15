@@ -200,7 +200,8 @@ object Json {
 /** Tiny builder DSL: obj { "a" to 1; "b" to listOf("x") } */
 class ObjBuilder {
     internal val map = LinkedHashMap<String, JsonValue>()
-    infix fun String.to(value: Any?) { map[this] = toJsonValue(value) }
+    /** A null value leaves the key out: absent and null mean the same to us, and servers often only accept "absent". */
+    infix fun String.to(value: Any?) { if (value != null) map[this] = toJsonValue(value) }
 }
 
 fun obj(block: ObjBuilder.() -> Unit): JsonValue.Obj = JsonValue.Obj(ObjBuilder().apply(block).map)

@@ -7,7 +7,7 @@ const level = z.enum(["PRIMARY", "MIDDLE_SCHOOL", "HIGH_SCHOOL", "UNIVERSITY", "
 const ageBand = z.enum(["UNDER_13", "13_15", "16_17", "ADULT", "UNKNOWN"]).default("UNKNOWN");
 const shortText = (max: number) => z.string().trim().max(max);
 /** Extracted text of the student's material (OCR/PDF text happens on the device). */
-const material = z.string().max(60_000).optional();
+const material = z.string().max(60_000).nullish().transform((v) => v ?? undefined);
 const concepts = z.array(shortText(120)).max(12).default([]);
 
 export const QuizRequest = z.object({

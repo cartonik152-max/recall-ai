@@ -12,6 +12,7 @@ import com.recallai.core.grading.AnswerGrader
 import com.recallai.core.grading.AnswerGrader.Outcome
 import com.recallai.core.json.Codecs
 import com.recallai.core.json.Json
+import com.recallai.core.json.obj
 import com.recallai.core.json.JsonException
 import com.recallai.core.model.*
 import com.recallai.core.progress.ProgressCalculator
@@ -48,6 +49,12 @@ class JsonTests {
         assertEquals("line\nquote\" ł A", v["s"]?.stringOrNull)
         assertEquals(-300.0, v["a"]!!.arrayOrEmpty[2].doubleOrNull)
         assertEquals(v, Json.parse(v.toJsonString()))
+    }
+
+    @Test fun builderLeavesOutNullValues() {
+        // The server rejects "material": null, so a missing value must be left out entirely.
+        val body = obj { "topic" to "Fotosynteza"; "material" to null; "count" to 5 }.toJsonString()
+        assertEquals("""{"topic":"Fotosynteza","count":5}""", body)
     }
 
     @Test fun rejectsMalformedInput() {
