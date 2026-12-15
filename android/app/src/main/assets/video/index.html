@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https: wss:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <style>
-  html, body { margin: 0; height: 100%; background: #F8FAF7; overflow: hidden; }
-  video { width: 100%; height: 100%; object-fit: cover; background: #F8FAF7; }
+  html { margin: 0; height: 100%; background: #FFFDF7; overflow: hidden; }
+  body { margin: 0; height: 100%; position: relative; background: #EEF1EA; border-radius: 28px; overflow: hidden; }
+  /* The avatar is painted onto the canvas: Android WebViews often don't show <video> layers inside apps. */
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 </style>
 </head>
 <body>
+  <canvas id="c"></canvas>
   <video id="v" autoplay playsinline muted></video>
   <audio id="a" autoplay></audio>
   <script src="simli-bundle.js"></script>

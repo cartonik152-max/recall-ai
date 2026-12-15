@@ -201,7 +201,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
             return@Column
         }
         if (call == CallState.BUSY) { MessageCard(stringResource(R.string.video_trial_busy), tone = Tone.WARN); return@Column }
-        Box(Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(RecallColors.Secondary)) {
+        Box(Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(1f).background(RecallColors.Background)) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -212,9 +212,9 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.domStorageEnabled = false
-                        // Solid background + hardware layer: video in a transparent WebView stays invisible on many phones.
-                        setBackgroundColor(android.graphics.Color.rgb(0xF8, 0xFA, 0xF7))
-                        setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+                        // Solid background, no clipping around the WebView: the page paints the avatar on a canvas
+                        // and draws its own rounded corners (video layers vanish inside clipped/transparent views).
+                        setBackgroundColor(android.graphics.Color.rgb(0xFF, 0xFD, 0xF7))
                         addJavascriptInterface(VideoBridge { t, d -> onEvent(t, d) }, "Android")
                         webViewClient = object : WebViewClient() {
                             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
