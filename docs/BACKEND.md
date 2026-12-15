@@ -18,6 +18,10 @@ The backend is one Web-standard `fetch` handler (`backend/src/index.ts`). It hol
 
 Optional header `x-purchase-token` carries the Google Play subscription token; the server verifies it itself.
 
+## Accounts
+
+`POST /v1/account/delete` with `{"confirm": true}` deletes every usage counter kept for the signed-in account and the app install (the app calls it from Settings → Account → Delete account, before deleting the Firebase account). Tokens are verified with Google's public keys (RS256, audience = project ID, issuer `https://securetoken.google.com/<project>`, not expired).
+
 ## Configuration
 
 | Variable | Secret? | Meaning |
@@ -32,7 +36,9 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `AZURE_SPEECH_KEY` | no (secret) | Natural teacher voices (Azure Speech, prebuilt neural voices) for Pro/Ultra and the free video lesson. Without it the app uses the phone's voice. Caps: Pro 60k / Ultra 150k characters per user per month, plus `TTS_DAILY_CHAR_BUDGET` (default 60000) across everyone per day. Use the paid S0 tier before selling (F0 output isn't for commercial use). |
 | `AZURE_SPEECH_REGION` | no (var) | `westeurope` (in wrangler.toml). |
 | `GEMINI_API_KEY` | **never** | Gemini API terms forbid apps likely used by under-18s; removed. |
-| `TESTER_IDS` | no (secret) | Comma-separated app IDs (Settings → bottom, tap to copy) that get Ultra free for testing. The daily AI budget still applies. |
+| `TESTER_IDS` | no (secret) | Comma-separated app IDs (Settings → bottom, tap to copy), account e-mails or Firebase account IDs that get Ultra free for testing. The daily AI budget still applies. |
+| `FIREBASE_PROJECT_ID` | no (var) | Your Firebase project ID (not a secret). When set, the server checks the app's sign-in token (`Authorization: Bearer`) and counts usage per account. |
+| `REQUIRE_SIGN_IN` | no (var) | `true` = refuse AI requests without a valid sign-in. Turn on only when every app version in use has sign-in. |
 | `VIDEO_TRIAL_DAILY_CAP` | no | `0` = free 5-minute video lesson **off** (default; Simli minutes cost money). Set e.g. `20` to turn it on, and build the app with `-Precall.videoTrial=true`. Each install gets one; max 3 per network per 30 days. |
 | `PLAY_PACKAGE_NAME` | no | `app.recallai.study` (the applicationId; the Kotlin namespace stays com.recallai.app) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | yes | Service account with Play Console "View financial data" access |

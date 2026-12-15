@@ -34,3 +34,10 @@ Recall is intended for students including minors. The app was built privacy-firs
 - **Simli** (video avatar): no age terms found; confirm before selling Ultra.
 - **Gemini API**: not usable — its terms forbid apps likely used by under-18s (and require paid tiers for EEA users). Removed from the setup.
 - **Voices**: Free plan uses the phone's own engine ("Speech Services by Google" when installed). Pro/Ultra use Azure Speech prebuilt neural voices (Microsoft's AI code of conduct forbids exploiting/manipulating children; no 18+ app clause found). Use the paid S0 tier for commercial output; confirm DPA and EU data residency.
+
+## Accounts (added 2026-12-15)
+- Sign-in is required once the app is built with Firebase (`app/google-services.json`). Accounts hold an e-mail address (and, with Google sign-in, the name and account ID Google shares). Passwords are handled by Firebase, never by Recall.
+- Decide whether students under 16 need parental consent **before creating an account** (GDPR art. 8, Poland: 16). Today the app asks for consent only before AI features, and the sign-in screen comes right after the age step.
+- Confirm Firebase's data processing terms, processing region and transfers, and list Google as a processor in the privacy policy (draft text added).
+- Google Play: apps with accounts must offer account deletion in the app (Settings → Account → Delete account, done) and a web link to request deletion (needed for the Play Console data safety form: still to create, e.g. a page on the privacy-policy site with a contact e-mail).
+- Play review: when sign-in is required, give Google Play reviewers a working test account in Play Console → App content → App access.

@@ -1,5 +1,5 @@
 # Regulamin (wersja robocza)
-WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Niezatwierdzona przez prawnika. Uzupełnij pola w nawiasach przed publikacją.
+WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-15. Niezatwierdzona przez prawnika. Uzupełnij pola w nawiasach przed publikacją.
 
 ## Kim jesteśmy
 Recall AI udostępnia [pełna nazwa wydawcy, adres, e-mail kontaktowy].
@@ -12,6 +12,11 @@ Recall AI udostępnia [pełna nazwa wydawcy, adres, e-mail kontaktowy].
 ## Wiek i zgoda rodzica
 - Osoby poniżej 16 lat potrzebują zgody rodzica lub opiekuna, aby korzystać z funkcji AI. Ćwiczenie zapisanych materiałów offline jej nie wymaga.
 - [Prawnik potwierdzi właściwe progi wieku i sposób wyrażenia zgody w każdym kraju.]
+
+## Twoje konto
+- Do korzystania z Recall potrzebujesz konta: adresu e-mail i hasła albo konta Google. Nie udostępniaj hasła; odpowiadasz za działania na swoim koncie.
+- [Prawnik: zdecydować, czy uczniowie poniżej 16 lat potrzebują zgody rodzica przed założeniem konta. Aplikacja obecnie prosi o nią tylko przed funkcjami AI.]
+- Konto możesz w każdej chwili usunąć w Ustawienia → Konto → Usuń konto. Usunięcie konta nie anuluje subskrypcji Google Play; anuluj ją w Google Play.
 
 ## Zasady korzystania
 - Korzystaj z Recall do nauki. Nie przesyłaj materiałów, do których nie masz praw, danych osobowych innych osób ani szkodliwych treści.

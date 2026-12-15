@@ -1,5 +1,5 @@
 # Terms of Use (draft)
-DRAFT FOR LEGAL REVIEW — version 2026-12-14. Not yet approved by a lawyer. Replace bracketed items before release.
+DRAFT FOR LEGAL REVIEW — version 2026-12-15. Not yet approved by a lawyer. Replace bracketed items before release.
 
 ## Who we are
 Recall AI is provided by [Publisher legal name, address, contact e-mail].
@@ -12,6 +12,11 @@ Recall AI is provided by [Publisher legal name, address, contact e-mail].
 ## Age and parental consent
 - Students under 16 need a parent or guardian to agree before using the AI features. Offline practice of saved materials does not require it.
 - [Lawyer to confirm the correct ages and consent method for each launch country.]
+
+## Your account
+- You need an account to use Recall: an e-mail address and password, or your Google account. Keep your password private; you are responsible for activity on your account.
+- [Lawyer: decide whether students under 16 need a parent's consent before creating an account. The app currently asks for it only before AI features.]
+- You can delete your account at any time in Settings → Account → Delete account. Deleting the account does not cancel a Google Play subscription; cancel it in Google Play.
 
 ## Acceptable use
 - Use Recall for learning. Do not upload material you do not have the right to use, personal data of other people, or harmful content.

@@ -40,7 +40,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
         buildConfigField("boolean", "AUTH_ENABLED", hasFirebase.toString())
-        buildConfigField("String", "TERMS_VERSION", "\"2026-12-14\"")
+        buildConfigField("String", "TERMS_VERSION", "\"2026-12-15\"")
         // Free 5-minute video lesson. Off: Simli minutes cost money. Turn on together with VIDEO_TRIAL_DAILY_CAP on the server.
         buildConfigField("boolean", "VIDEO_TRIAL", (providers.gradleProperty("recall.videoTrial").orNull == "true").toString())
         // AdMob (not secrets). Debug builds use Google's official TEST ad unit so no real ads are clicked by accident.
