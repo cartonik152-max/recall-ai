@@ -399,4 +399,11 @@
     <string name="settings_sign_out">Wyloguj się</string>
     <string name="settings_delete_account">Usuń konto</string>
     <string name="settings_delete_account_body">To na zawsze usunie Twoje konto Recall, dane nauki na tym telefonie i to, co nasz serwer przechowuje dla Ciebie. Płatna subskrypcja nie anuluje się sama: najpierw anuluj ją w Google Play.</string>
+    <string name="home_recent">Ostatnio otwierane</string>
+    <string name="home_tools">Narzędzia do nauki</string>
+    <string name="home_keep_going">Kontynuuj</string>
+    <string name="home_start">Zaczynamy</string>
+    <string name="progress_streak_hint">Dni z rzędu z co najmniej jedną sesją nauki.</string>
+    <string name="progress_week_minutes">%1$d min w tym tygodniu</string>
+    <string name="progress_total_time">Łącznie: %1$s</string>
 </resources>

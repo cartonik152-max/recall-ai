@@ -3,6 +3,7 @@ package com.recallai.app.ui.quiz
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import com.recallai.app.ui.components.pressScale
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -65,28 +66,30 @@ fun OptionRow(index: Int, text: String, selected: Boolean, reveal: Boolean, isCo
     val (bg, border, fg) = when {
         reveal && isCorrect -> Triple(RecallColors.SoftGreen, RecallColors.DeepGreen, RecallColors.GreenText)
         reveal && selected -> Triple(RecallColors.SoftCoral, RecallColors.Coral, RecallColors.CoralText)
-        selected -> Triple(RecallColors.SoftYellow, RecallColors.Yellow, RecallColors.Text)
+        selected -> Triple(RecallColors.SoftGreen, RecallColors.DeepGreen, RecallColors.Text)
         else -> Triple(RecallColors.Card, RecallColors.Border, RecallColors.Text)
     }
     val bgA by animateColorAsState(bg, tween(220), label = "optBg")
     val borderA by animateColorAsState(if (border == RecallColors.Border) RecallColors.BorderDark else border, tween(220), label = "optBorder")
     val revealKey = if (reveal) (if (isCorrect) "ok" else if (selected) "bad" else null) else null
-    Tactile(
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val shape = RoundedCornerShape(16.dp)
+    Row(
         Modifier.fillMaxWidth()
             .then(if (revealKey == "bad") Modifier.shakeOnChange(revealKey) else Modifier.popOnChange(revealKey))
-            .heightIn(min = 52.dp).semantics { this.selected = selected },
-        RoundedCornerShape(14.dp), face = bgA, lip = darken(borderA, 0.1f), border = borderA, depth = 3.dp,
-        enabled = enabled, onClick = { haptics(false); onClick() }, role = Role.RadioButton, contentAlignment = Alignment.CenterStart,
+            .heightIn(min = 52.dp).pressScale(interaction, enabled).semantics { this.selected = selected }
+            .clip(shape).background(bgA).border(1.dp, if (borderA == RecallColors.BorderDark) RecallColors.Border else borderA, shape)
+            .clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(26.dp).clip(CircleShape).background(if (selected || (reveal && isCorrect)) border.copy(alpha = 0.25f) else RecallColors.Secondary), contentAlignment = Alignment.Center) {
-                if (reveal && isCorrect) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(16.dp))
-                else if (reveal && selected) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(16.dp))
-                else Text(('A' + index).toString(), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)
-            }
-            Spacer(Modifier.width(10.dp))
-            Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = fg, modifier = Modifier.weight(1f))
+        Box(Modifier.size(26.dp).clip(CircleShape).background(if (selected || (reveal && isCorrect)) border.copy(alpha = 0.25f) else RecallColors.Secondary), contentAlignment = Alignment.Center) {
+            if (reveal && isCorrect) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(16.dp))
+            else if (reveal && selected) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(16.dp))
+            else Text(('A' + index).toString(), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary)
         }
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = fg, modifier = Modifier.weight(1f))
     }
 }
 

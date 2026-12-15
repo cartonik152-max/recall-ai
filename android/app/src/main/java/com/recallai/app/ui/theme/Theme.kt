@@ -19,30 +19,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.recallai.app.R
 
-/** The Recall palette: warm off-whites with muted yellow and green. No neon, no dark-purple AI look. */
+/**
+ * Recall palette, "calm study": warm paper canvas, deep teal as the one primary colour, amber as the
+ * single warm accent, sage for quiet tiles, ink for the few dark hero cards. Names are kept from the
+ * first palette so every screen picks the new look up automatically.
+ */
 object RecallColors {
-    val Background = Color(0xFFFFFDF7)
+    val Background = Color(0xFFF5F3EC)
     val Card = Color(0xFFFFFFFF)
-    val Secondary = Color(0xFFF8FAF7)
-    val Yellow = Color(0xFFE9C85B)
-    val SoftYellow = Color(0xFFF8EDBF)
-    val Green = Color(0xFF7BBF6A)
-    val DeepGreen = Color(0xFF5FA250)
-    val SoftGreen = Color(0xFFDDEFD7)
-    val Text = Color(0xFF1F1F1F)
-    val TextSecondary = Color(0xFF5F665F)
-    val Border = Color(0xFFE8E5D9)
-    /** 3D edge under tappable neutral elements. */
-    val BorderDark = Color(0xFFD9D4C3)
+    /** Quiet fill for rows, inputs and unselected options. */
+    val Secondary = Color(0xFFEEECE4)
+    /** Amber accent (highlights, streaks, the "now" bar). */
+    val Yellow = Color(0xFFE7A33E)
+    val SoftYellow = Color(0xFFFAECD2)
+    /** Mid teal: progress fills, charts. */
+    val Green = Color(0xFF2E8B7A)
+    /** Deep teal: the primary colour (buttons, selected states, hero cards). */
+    val DeepGreen = Color(0xFF1F5C55)
+    /** Sage: soft tiles and selected backgrounds. */
+    val SoftGreen = Color(0xFFDDEAE4)
+    val Text = Color(0xFF1B1E1D)
+    val TextSecondary = Color(0xFF5E6662)
+    val Border = Color(0xFFE5E2D8)
+    /** Lip under the primary button. */
+    val BorderDark = Color(0xFFD3CFC2)
 
-    // Supporting tones (derived, still muted). Deep green is used for text on light backgrounds
-    // because #7BBF6A alone doesn't reach 4.5:1 contrast on white.
-    val GreenText = Color(0xFF3F7A33)
-    val YellowText = Color(0xFF7A5F12)
+    val GreenText = Color(0xFF1F5C55)
+    val YellowText = Color(0xFF8B5A10)
     val Coral = Color(0xFFD9826B)
-    val SoftCoral = Color(0xFFF7E1DA)
+    val SoftCoral = Color(0xFFF6E0D8)
     val CoralText = Color(0xFF9A4532)
-    val Shadow = Color(0x1A5F665F)
+    val Shadow = Color(0x1A2B3A35)
+
+    /** Dark hero cards (streak) and icon chips. */
+    val Ink = Color(0xFF22302C)
+    /** Warm orange stat tile. */
+    val Orange = Color(0xFFD9823A)
 }
 
 val Fraunces = FontFamily(
@@ -59,9 +71,10 @@ val Nunito = FontFamily(
 
 private val typography = Typography(
     // Deliberately modest title sizes: no oversized headings.
-    headlineLarge = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 25.sp, lineHeight = 31.sp, color = RecallColors.Text),
-    headlineMedium = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
-    headlineSmall = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp),
+    // Large serif titles (like the reference designs), sans everywhere else.
+    headlineLarge = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp, color = RecallColors.Text),
+    headlineMedium = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 25.sp, lineHeight = 31.sp, letterSpacing = (-0.2).sp),
+    headlineSmall = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp),
     titleLarge = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 23.sp),
     titleMedium = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp),
     titleSmall = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp),
@@ -98,7 +111,7 @@ private val colorScheme = lightColorScheme(
 private val shapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )

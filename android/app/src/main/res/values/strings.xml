@@ -418,4 +418,11 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_delete_account_body">This permanently deletes your Recall account, your study data on this phone and what our server keeps for you. A paid subscription is not cancelled automatically: cancel it in Google Play first.</string>
+    <string name="home_recent">Recently opened</string>
+    <string name="home_tools">Study tools</string>
+    <string name="home_keep_going">Keep going</string>
+    <string name="home_start">Start</string>
+    <string name="progress_streak_hint">Days in a row with at least one study session.</string>
+    <string name="progress_week_minutes">%1$d min this week</string>
+    <string name="progress_total_time">Total: %1$s</string>
 </resources>

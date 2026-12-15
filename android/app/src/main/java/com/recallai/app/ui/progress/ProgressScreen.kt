@@ -1,6 +1,22 @@
 package com.recallai.app.ui.progress
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.recallai.app.ui.theme.Fraunces
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -30,7 +46,6 @@ import com.recallai.app.R
 import com.recallai.app.ui.components.appear
 import com.recallai.app.ui.LocalContainer
 import com.recallai.app.ui.Routes
-import com.recallai.app.ui.components.BarChart
 import com.recallai.app.ui.components.ContentColumn
 import com.recallai.app.ui.components.EmptyState
 import com.recallai.app.ui.components.PrimaryButton
@@ -67,32 +82,35 @@ fun ProgressScreen(nav: NavController) {
                         PrimaryButton(stringResource(R.string.home_recommend_start), { nav.navigate(Routes.quizNew()) })
                         return@ContentColumn
                     }
-                    Row(Modifier.appear(0), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile(stringResource(R.string.stat_time), formatDuration(s.totalActiveSeconds), RecallIcons.Clock, Modifier.weight(1f))
-                        StatTile(stringResource(R.string.stat_accuracy), s.quizAccuracy?.let { "${(it * 100).roundToInt()}%" } ?: stringResource(R.string.stat_none), RecallIcons.Target, Modifier.weight(1f), RecallColors.SoftYellow, RecallColors.YellowText)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(Modifier.appear(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile(stringResource(R.string.stat_questions), s.questionsAnswered.toString(), RecallIcons.Quiz, Modifier.weight(1f), RecallColors.SoftYellow, RecallColors.YellowText)
-                        StatTile(stringResource(R.string.stat_mastered), "${s.flashcardsMastered}/${s.totalFlashcards}", RecallIcons.Cards, Modifier.weight(1f))
-                    }
+                    // Streak hero card (dark), like the reference dashboard.
+                    StreakCard(s.studyDaysStreak, Modifier.appear(0))
+                    Spacer(Modifier.height(12.dp))
 
-                    SectionLabel(stringResource(R.string.progress_week), Modifier.padding(top = 18.dp))
-                    RecallCard(Modifier.appear(2)) {
-                        val minutes = s.last7Days.map { it.seconds / 60f }
-                        BarChart(
+                    // This week: teal overview card with white bars.
+                    val minutes = s.last7Days.map { it.seconds / 60f }
+                    RecallCard(Modifier.appear(1), color = RecallColors.DeepGreen, padding = 18.dp) {
+                        Text(stringResource(R.string.progress_week), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
+                        Spacer(Modifier.height(4.dp))
+                        Text(stringResource(R.string.progress_week_minutes, minutes.sum().roundToInt()), style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                        Text(stringResource(R.string.progress_total_time, formatDuration(s.totalActiveSeconds)), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.75f))
+                        Spacer(Modifier.height(14.dp))
+                        WeekBars(
                             minutes, s.last7Days.map { it.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale) },
-                            description = s.last7Days.joinToString { "${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.seconds / 60} min" },
+                            s.last7Days.joinToString { "${it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${it.seconds / 60} min" },
                         )
-                        if (s.studyDaysStreak > 0) {
-                            Spacer(Modifier.height(10.dp))
-                            Text(stringResource(R.string.progress_streak) + ": " + pluralStringResource(R.plurals.streak_days, s.studyDaysStreak, s.studyDaysStreak), style = MaterialTheme.typography.labelMedium, color = RecallColors.YellowText)
-                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+
+                    // Three solid tiles.
+                    Row(Modifier.appear(2).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatTile(stringResource(R.string.stat_accuracy), s.quizAccuracy?.let { "${(it * 100).roundToInt()}%" } ?: stringResource(R.string.stat_none), RecallIcons.Target, Modifier.weight(1f).fillMaxHeight(), RecallColors.Orange)
+                        StatTile(stringResource(R.string.stat_questions), s.questionsAnswered.toString(), RecallIcons.Quiz, Modifier.weight(1f).fillMaxHeight(), RecallColors.Ink)
+                        StatTile(stringResource(R.string.stat_mastered), "${s.flashcardsMastered}/${s.totalFlashcards}", RecallIcons.Cards, Modifier.weight(1f).fillMaxHeight(), RecallColors.Green)
                     }
 
                     if (s.subjects.isNotEmpty()) {
                         SectionLabel(stringResource(R.string.progress_subjects), Modifier.padding(top = 18.dp))
-                        RecallCard(Modifier.appear(3)) {
+                        RecallCard(Modifier.appear(3), padding = 18.dp) {
                             s.subjects.take(8).forEachIndexed { i, sub ->
                                 if (i > 0) Spacer(Modifier.height(14.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,7 +128,7 @@ fun ProgressScreen(nav: NavController) {
 
                     if (s.frequentlyMissed.isNotEmpty()) {
                         SectionLabel(stringResource(R.string.progress_misunderstood), Modifier.padding(top = 18.dp))
-                        RecallCard(Modifier.appear(4)) {
+                        RecallCard(Modifier.appear(4), padding = 18.dp) {
                             s.frequentlyMissed.forEachIndexed { i, m ->
                                 if (i > 0) Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,6 +154,52 @@ fun ProgressScreen(nav: NavController) {
                     Spacer(Modifier.height(24.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StreakCard(days: Int, modifier: Modifier) {
+    val shape = RoundedCornerShape(22.dp)
+    Box(modifier.fillMaxWidth().clip(shape).background(RecallColors.Ink).semantics(mergeDescendants = true) {}) {
+        // Two soft colour blobs, drawn once.
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(Brush.radialGradient(listOf(RecallColors.Green.copy(alpha = 0.55f), Color.Transparent), center = Offset(size.width * 0.12f, size.height * 1.05f), radius = size.width * 0.45f), radius = size.width * 0.45f, center = Offset(size.width * 0.12f, size.height * 1.05f))
+            drawCircle(Brush.radialGradient(listOf(RecallColors.Orange.copy(alpha = 0.55f), Color.Transparent), center = Offset(size.width * 0.9f, size.height * 0.95f), radius = size.width * 0.38f), radius = size.width * 0.38f, center = Offset(size.width * 0.9f, size.height * 0.95f))
+        }
+        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(RecallIcons.Flame, null, tint = RecallColors.Yellow, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.progress_streak), style = MaterialTheme.typography.titleSmall, color = Color.White)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(days.toString(), fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 64.sp, lineHeight = 68.sp, color = Color.White)
+            Text(pluralStringResource(R.plurals.days_word, days), style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.progress_streak_hint), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** Minutes per day as white bars on the teal card; today in amber. */
+@Composable
+private fun WeekBars(values: List<Float>, labels: List<String>, description: String) {
+    val max = (values.maxOrNull() ?: 0f).coerceAtLeast(1f)
+    Column(Modifier.semantics { contentDescription = description }) {
+        Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+            values.forEachIndexed { i, v ->
+                Box(Modifier.weight(1f).padding(horizontal = 6.dp).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                    Box(
+                        Modifier.fillMaxWidth().height((80 * v / max).dp.coerceAtLeast(4.dp)).clip(RoundedCornerShape(6.dp))
+                            .background(if (i == values.lastIndex) RecallColors.Yellow else Color.White.copy(alpha = if (v > 0) 0.85f else 0.25f)),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            labels.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), modifier = Modifier.weight(1f), textAlign = TextAlign.Center) }
         }
     }
 }

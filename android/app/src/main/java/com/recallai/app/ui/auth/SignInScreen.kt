@@ -236,8 +236,8 @@ fun SignInScreen(openLegal: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.height(18.dp))
                                 Tactile(
-                                    Modifier.appear(8).fillMaxWidth().heightIn(min = 54.dp).testTag("auth_google"), RoundedCornerShape(16.dp),
-                                    face = RecallColors.Card, lip = RecallColors.BorderDark, border = RecallColors.Border, depth = 4.dp, enabled = !busy,
+                                    Modifier.appear(8).fillMaxWidth().heightIn(min = 54.dp).testTag("auth_google"), CircleShape,
+                                    face = RecallColors.Card, lip = RecallColors.BorderDark, border = RecallColors.Border, depth = 3.dp, enabled = !busy,
                                     onClick = { (context as? Activity)?.let { a -> run { c.auth.signInWithGoogle(a) } } },
                                 ) {
                                     Row(Modifier.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -34,6 +34,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import com.recallai.app.ui.components.pressScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -255,16 +256,16 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()
                         .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 440.dp).padding(horizontal = 28.dp, vertical = 16.dp),
                 ) {
-                    // Question card
-                    RecallCard(Modifier.fillMaxWidth().appear(0), padding = 18.dp) {
+                    // Question: large serif text straight on the page (no box), like the reference quiz.
+                    Column(Modifier.fillMaxWidth().appear(0)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.quiz_label_question).uppercase(), style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, modifier = Modifier.weight(1f))
                             if (quiz.groundedInMaterial) Badge(stringResource(R.string.quiz_grounded), RecallColors.SoftGreen, RecallColors.GreenText)
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text(shown.prompt, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 25.sp), color = RecallColors.Text)
+                        Spacer(Modifier.height(10.dp))
+                        Text(shown.prompt, style = MaterialTheme.typography.headlineMedium, color = RecallColors.Text)
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(22.dp))
                     Text(
                         stringResource(if (shown.type == QuestionType.MULTIPLE_CHOICE) R.string.quiz_choose_answer else R.string.quiz_type_answer),
                         style = MaterialTheme.typography.labelMedium, color = RecallColors.TextSecondary,
@@ -329,29 +330,40 @@ fun QuizPlayScreen(nav: NavController, quizId: String) {
     }
 }
 
-/** Answer tile: white box with a 2dp outline; green/coral with an icon once checked. */
+/** Answer row: white, rounded, a radio dot on the left; teal / coral with an icon once checked. */
 @Composable
 private fun AnswerTile(text: String, selected: Boolean, reveal: Boolean, isCorrect: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val haptics = rememberHaptics()
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val state = when {
         reveal && isCorrect -> 2
         reveal && selected -> 3
         selected -> 1
         else -> 0
     }
-    val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.Yellow; else -> RecallColors.BorderDark }, tween(200), label = "tileBorder")
-    val bg by animateColorAsState(when (state) { 2 -> RecallColors.SoftGreen; 3 -> RecallColors.SoftCoral; 1 -> RecallColors.SoftYellow.copy(alpha = 0.6f); else -> RecallColors.Card }, tween(200), label = "tileBg")
+    val border by animateColorAsState(when (state) { 2 -> RecallColors.DeepGreen; 3 -> RecallColors.Coral; 1 -> RecallColors.DeepGreen; else -> RecallColors.Border }, tween(200), label = "tileBorder")
+    val bg by animateColorAsState(when (state) { 2 -> RecallColors.SoftGreen; 3 -> RecallColors.SoftCoral; 1 -> RecallColors.SoftGreen; else -> RecallColors.Card }, tween(200), label = "tileBg")
     val motion = when (state) { 3 -> Modifier.shakeOnChange(state); 2 -> Modifier.popOnChange(if (reveal) state else null); else -> Modifier }
-    Tactile(
-        modifier.then(motion).heightIn(min = 53.dp).semantics { this.selected = selected },
-        RoundedCornerShape(14.dp), face = bg, lip = darken(border, 0.1f), border = border, depth = 3.dp,
-        enabled = enabled, onClick = { haptics(false); onClick() }, role = Role.RadioButton, contentAlignment = Alignment.CenterStart,
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier.then(motion).heightIn(min = 54.dp).pressScale(interaction, enabled).semantics { this.selected = selected }
+            .clip(shape).background(bg).border(if (state == 0) 1.dp else 1.5.dp, border, shape)
+            .clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, role = Role.RadioButton) { haptics(false); onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
-            if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
-            if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
+        Box(
+            Modifier.size(20.dp).clip(CircleShape)
+                .border(1.5.dp, when (state) { 0 -> RecallColors.BorderDark; 3 -> RecallColors.Coral; else -> RecallColors.DeepGreen }, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (state == 1 || state == 2) Box(Modifier.size(10.dp).clip(CircleShape).background(RecallColors.DeepGreen))
+            if (state == 3) Box(Modifier.size(10.dp).clip(CircleShape).background(RecallColors.Coral))
         }
+        Spacer(Modifier.width(12.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp), color = RecallColors.Text, modifier = Modifier.weight(1f))
+        if (state == 2) Icon(RecallIcons.Check, null, tint = RecallColors.GreenText, modifier = Modifier.size(18.dp))
+        if (state == 3) Icon(RecallIcons.Cross, null, tint = RecallColors.CoralText, modifier = Modifier.size(18.dp))
     }
 }
 

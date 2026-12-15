@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -96,67 +97,79 @@ fun SettingsScreen(nav: NavController) {
                 ContentColumn {
                     // Plan
                     // Plan is the most prominent card in Settings.
-                    RecallCard(Modifier.appear(0).testTag("settings_plan"), onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, borderColor = RecallColors.DeepGreen) {
+                    RecallCard(Modifier.appear(0).testTag("settings_plan"), onClick = { nav.navigate(Routes.PAYWALL) }, color = RecallColors.DeepGreen, padding = 18.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconBubble(RecallIcons.Star, RecallColors.SoftYellow, RecallColors.YellowText, 48.dp)
+                            IconBubble(RecallIcons.Star, RecallColors.Yellow, RecallColors.Ink, 48.dp)
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(R.string.settings_plan), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.85f))
                                 Text(stringResource(planName(plan)), style = MaterialTheme.typography.headlineSmall, color = Color.White)
                                 Text(stringResource(if (plan == Plan.FREE) R.string.home_plan_free_hint else R.string.home_plan_paid_hint), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                             }
-                            if (plan == Plan.FREE) Badge(stringResource(R.string.home_upgrade), RecallColors.SoftYellow, RecallColors.YellowText)
+                            if (plan == Plan.FREE) Badge(stringResource(R.string.home_upgrade), RecallColors.Yellow, RecallColors.Ink)
                             else Icon(RecallIcons.Chevron, null, tint = Color.White)
                         }
                     }
                     if (plan != Plan.FREE) {
-                        Spacer(Modifier.height(8.dp))
-                        LinkRow(stringResource(R.string.settings_manage), RecallIcons.Settings) {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?package=${context.packageName}")))
+                        Spacer(Modifier.height(10.dp))
+                        Group {
+                            LinkRow(stringResource(R.string.settings_manage), RecallIcons.Settings) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?package=${context.packageName}")))
+                            }
                         }
                     }
 
                     val u = user
                     if (c.auth.enabled && u != null) {
                         SectionLabel(stringResource(R.string.settings_account), Modifier.padding(top = 18.dp))
-                        Text(stringResource(R.string.settings_signed_in_as, u.email ?: u.name ?: ""), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary)
-                        Spacer(Modifier.height(4.dp))
-                        LinkRow(stringResource(R.string.settings_sign_out), RecallIcons.Back) { scope.launch { c.auth.signOut() } }
-                        LinkRow(stringResource(R.string.settings_delete_account), RecallIcons.Trash, danger = true) { confirmDeleteAccount = true }
+                        Group {
+                            Text(stringResource(R.string.settings_signed_in_as, u.email ?: u.name ?: ""), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary, modifier = Modifier.padding(vertical = 10.dp))
+                            LinkRow(stringResource(R.string.settings_sign_out), RecallIcons.Back) { scope.launch { c.auth.signOut() } }
+                            LinkRow(stringResource(R.string.settings_delete_account), RecallIcons.Trash, danger = true) { confirmDeleteAccount = true }
+                        }
                         accountError?.let { Spacer(Modifier.height(8.dp)); MessageCard(stringResource(it), tone = Tone.WARN) }
                     }
 
                     SectionLabel(stringResource(R.string.settings_study), Modifier.padding(top = 18.dp))
-                    Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(6.dp))
-                    ChoiceRow(listOf("pl", "en"), s.language, { stringResource(if (it == "en") R.string.lang_en else R.string.lang_pl) }, { c.settings.setLanguage(it) })
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.settings_level), style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(6.dp))
-                    ChoiceRow(EducationLevel.entries, s.defaultLevel, { levelLabel(it) }, { c.settings.setDefaultLevel(it) })
+                    Group {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(8.dp))
+                        ChoiceRow(listOf("pl", "en"), s.language, { stringResource(if (it == "en") R.string.lang_en else R.string.lang_pl) }, { c.settings.setLanguage(it) })
+                        Spacer(Modifier.height(14.dp))
+                        Text(stringResource(R.string.settings_level), style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(8.dp))
+                        ChoiceRow(EducationLevel.entries, s.defaultLevel, { levelLabel(it) }, { c.settings.setDefaultLevel(it) })
+                        Spacer(Modifier.height(10.dp))
+                    }
 
                     SectionLabel(stringResource(R.string.settings_comfort), Modifier.padding(top = 18.dp))
-                    ToggleRow(stringResource(R.string.settings_reduced_motion), null, s.reducedMotion) { c.settings.setReducedMotion(it) }
-                    ToggleRow(stringResource(R.string.settings_haptics), null, s.haptics) { c.settings.setHaptics(it) }
+                    Group {
+                        ToggleRow(stringResource(R.string.settings_reduced_motion), null, s.reducedMotion) { c.settings.setReducedMotion(it) }
+                        ToggleRow(stringResource(R.string.settings_haptics), null, s.haptics) { c.settings.setHaptics(it) }
+                    }
 
                     SectionLabel(stringResource(R.string.settings_privacy_section), Modifier.padding(top = 18.dp))
-                    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 8.dp)) {
-                        Icon(RecallIcons.Shield, null, tint = RecallColors.GreenText, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.settings_memory), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(R.string.settings_memory_desc), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+                    Group {
+                        Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 10.dp)) {
+                            IconChip(RecallIcons.Shield)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(stringResource(R.string.settings_memory), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.settings_memory_desc), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+                            }
                         }
+                        LinkRow(stringResource(R.string.settings_delete_data), RecallIcons.Trash, danger = true) { confirmDelete = true }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    LinkRow(stringResource(R.string.settings_delete_data), RecallIcons.Trash, danger = true) { confirmDelete = true }
                     if (deleted) { Spacer(Modifier.height(8.dp)); MessageCard(stringResource(R.string.settings_deleted), tone = Tone.SUCCESS) }
 
                     SectionLabel(stringResource(R.string.settings_legal), Modifier.padding(top = 18.dp))
-                    LinkRow(stringResource(R.string.settings_terms), RecallIcons.Document) { nav.navigate(Routes.legal("terms")) }
-                    LinkRow(stringResource(R.string.settings_privacy), RecallIcons.Shield) { nav.navigate(Routes.legal("privacy")) }
-                    LinkRow(stringResource(R.string.settings_ai), RecallIcons.Sparkle) { nav.navigate(Routes.legal("ai")) }
-                    LinkRow(stringResource(R.string.settings_licenses), RecallIcons.Library) { nav.navigate(Routes.legal("licenses")) }
+                    Group {
+                        LinkRow(stringResource(R.string.settings_terms), RecallIcons.Document) { nav.navigate(Routes.legal("terms")) }
+                        LinkRow(stringResource(R.string.settings_privacy), RecallIcons.Shield) { nav.navigate(Routes.legal("privacy")) }
+                        LinkRow(stringResource(R.string.settings_ai), RecallIcons.Sparkle) { nav.navigate(Routes.legal("ai")) }
+                        LinkRow(stringResource(R.string.settings_licenses), RecallIcons.Library) { nav.navigate(Routes.legal("licenses")) }
+                    }
 
                     if (BuildConfig.DEBUG) {
                         // Debug builds only: preview paid screens. The server still verifies real purchases.
@@ -214,6 +227,20 @@ fun SettingsScreen(nav: NavController) {
     )
 }
 
+/** White rounded group of rows, like an iOS-style settings sheet. */
+@Composable
+private fun Group(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    RecallCard(padding = 0.dp) { Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content) }
+}
+
+/** Round dark icon chip in front of a settings row. */
+@Composable
+private fun IconChip(icon: ImageVector, danger: Boolean = false) {
+    Box(Modifier.size(32.dp).clip(CircleShape).background(if (danger) RecallColors.SoftCoral else RecallColors.Ink), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = if (danger) RecallColors.CoralText else Color.White, modifier = Modifier.size(16.dp))
+    }
+}
+
 fun planName(p: Plan) = when (p) { Plan.FREE -> R.string.plan_free; Plan.PRO -> R.string.plan_pro; Plan.ULTRA -> R.string.plan_ultra }
 
 @Composable
@@ -237,7 +264,7 @@ private fun LinkRow(title: String, icon: ImageVector, danger: Boolean = false, o
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = if (danger) RecallColors.CoralText else RecallColors.GreenText, modifier = Modifier.size(22.dp))
+        IconChip(icon, danger)
         Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.titleSmall, color = if (danger) RecallColors.CoralText else RecallColors.Text, modifier = Modifier.weight(1f))
         Icon(RecallIcons.Chevron, null, tint = RecallColors.TextSecondary, modifier = Modifier.size(18.dp))
