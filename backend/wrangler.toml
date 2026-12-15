@@ -10,6 +10,8 @@ id = "aac5977710884b219a5dee55d560b2f5"
 
 [vars]
 ENVIRONMENT = "production"
+# Firebase project for sign-in (not a secret). The server checks app sign-in tokens against it.
+FIREBASE_PROJECT_ID = "recall-ai-9fff4"
 GENERATION_MODEL = "openai/gpt-oss-120b"
 VERIFIER_MODEL = "openai/gpt-oss-20b"
 FAST_MODEL = "openai/gpt-oss-20b"
