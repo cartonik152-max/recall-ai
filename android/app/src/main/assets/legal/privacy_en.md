@@ -18,6 +18,7 @@ DRAFT FOR LEGAL REVIEW — version 2026-12-14. Must be completed and approved by
 ## Who receives data
 - Our hosting provider: [name, region].
 - AI provider(s): [e.g. Groq, Inc. — region, retention, whether data is used for training: TO VERIFY].
+- Voice provider for the teacher's spoken replies: Google (Gemini API). Only the teacher's reply text is sent, never the student's words or recordings. [Lawyer: confirm Google's terms and data use for this tier.]
 - Video avatar provider (video tutoring: Ultra and the one free lesson): [e.g. Simli — TO VERIFY].
 - Google Play (payments).
 - [Lawyer: confirm transfers outside the EEA and safeguards.]

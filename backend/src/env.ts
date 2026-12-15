@@ -14,6 +14,11 @@ export interface Env {
   PRICE_VERIFIER?: string;
   PRICE_FAST?: string;
 
+  /** Secret. Google AI Studio key for natural teacher voices (Gemini TTS). Optional: without it the app uses the phone's voice. */
+  GEMINI_API_KEY?: string;
+  GEMINI_BASE_URL?: string;
+  TTS_MODEL?: string;
+
   SIMLI_API_KEY?: string;
   SIMLI_BASE_URL?: string;
   /** Comma-separated "subject:faceId" pairs, e.g. "math:abc,biology:def,default:xyz". */
@@ -51,6 +56,9 @@ export interface Config {
   moderationModel: string | null;
   dailyBudgetUsd: number;
   prices: Record<string, { input: number; output: number }>;
+  geminiKey: string | null;
+  geminiBaseUrl: string;
+  ttsModel: string;
   simliKey: string | null;
   simliBaseUrl: string;
   simliFaces: Record<string, string>;
@@ -99,6 +107,9 @@ export function loadConfig(env: Env): Config {
     moderationModel: env.MODERATION_MODEL || null,
     dailyBudgetUsd: Number(env.DAILY_BUDGET_USD ?? "5") || 5,
     prices,
+    geminiKey: env.GEMINI_API_KEY || null,
+    geminiBaseUrl: env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
+    ttsModel: env.TTS_MODEL || "gemini-2.5-flash-preview-tts",
     simliKey: env.SIMLI_API_KEY || null,
     simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",
     simliFaces: faces,

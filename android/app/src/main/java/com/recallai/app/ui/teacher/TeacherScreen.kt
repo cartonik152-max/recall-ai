@@ -117,6 +117,17 @@ class TeacherViewModel(val c: AppContainer, val concept: String, subject: String
     fun welcome(text: String) { if (messages.isEmpty()) messages += ChatMessage(ChatRole.TEACHER, text, System.currentTimeMillis()) }
 
     /** Sends the student's message; the reply is spoken in voice mode, or passed to [onReply] (video). */
+    /** Natural server voice first; the phone's own voice if that isn't available. */
+    fun speakNatural(text: String) {
+        val s = c.settings.settings.value
+        voice.setThinking()
+        viewModelScope.launch {
+            runCatching { c.api.tts(text, c.settings.contentLanguage(), s.persona) }
+                .onSuccess { (pcm, rate) -> voice.playPcm(pcm, rate) {} }
+                .onFailure { voice.speak(text, locale, s.voiceSpeed) {} }
+        }
+    }
+
     fun send(text: String, personaName: String, onReply: ((String) -> Unit)? = null) {
         val t = text.trim()
         if (t.isEmpty() || thinking) return
@@ -137,7 +148,7 @@ class TeacherViewModel(val c: AppContainer, val concept: String, subject: String
                 thinking = false
                 when {
                     onReply != null -> onReply(reply.text)
-                    mode == TeacherMode.VOICE -> voice.speak(reply.text, locale, s.voiceSpeed) {}
+                    mode == TeacherMode.VOICE -> speakNatural(reply.text)
                 }
                 persist()
             }.onFailure {

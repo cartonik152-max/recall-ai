@@ -160,8 +160,8 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
         }
     }
 
-    /** Teacher reply → on-device TTS (WAV) → 16 kHz PCM → avatar. */
-    fun speakThroughAvatar(text: String) {
+    /** Phone voice fallback: on-device TTS (WAV) → 16 kHz PCM → avatar. */
+    fun speakWithDeviceVoice(text: String) {
         val out = File(context.cacheDir, "teacher_reply.wav")
         vm.voice.synthesizeToFile(text, vm.locale, appSettings.voiceSpeed, out) { ok ->
             if (!ok) { vm.voice.setIdle(); return@synthesizeToFile }
@@ -174,6 +174,22 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
             }
         }
     }
+
+    /** Teacher reply → natural voice (or the phone's) → 16 kHz PCM → avatar. */
+    fun speakThroughAvatar(text: String) {
+        // Natural server voice first; fall back to the phone's own voice.
+        scope.launch {
+            val natural = runCatching { c.api.tts(text, c.settings.contentLanguage(), persona.id) }.getOrNull()
+            if (natural != null) {
+                val b64 = withContext(Dispatchers.Default) {
+                    Base64.encodeToString(Pcm.toMono16k(Pcm.fromPcm16(natural.first, natural.second)), Base64.NO_WRAP)
+                }
+                vm.voice.setIdle()
+                b64.chunked(48_000).forEach { js("window.recall.sendAudio('$it')") }
+            } else speakWithDeviceVoice(text)
+        }
+    }
+
 
     fun listen() {
         js("window.recall.interrupt()") // student can interrupt the teacher

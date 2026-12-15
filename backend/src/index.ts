@@ -5,13 +5,14 @@ import { Budget, KvStore, MemoryStore, Quotas, RateLimiter, type Store } from ".
 import { Llm, type FetchLike } from "./llm.ts";
 import { GenericCache } from "./cache.ts";
 import { EntitlementService, QUOTAS } from "./entitlements.ts";
-import { FlashcardRequest, GradeRequest, PanicRequest, QuizRequest, ReportRequest, TeacherRequest, VideoSessionRequest } from "./schemas.ts";
+import { TtsRequest, FlashcardRequest, GradeRequest, PanicRequest, QuizRequest, ReportRequest, TeacherRequest, VideoSessionRequest } from "./schemas.ts";
 import type { Ctx } from "./pipeline/context.ts";
 import { generateQuiz } from "./pipeline/quiz.ts";
 import { generateFlashcards } from "./pipeline/flashcards.ts";
 import { generatePanic } from "./pipeline/panic.ts";
 import { gradeAnswer, reportItem, teacherChat } from "./pipeline/tutor.ts";
 import { createVideoSession, videoTrialSecondsLeft } from "./pipeline/video.ts";
+import { synthesize } from "./pipeline/tts.ts";
 
 export const API_VERSION = "1";
 const INSTALL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,6 +92,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
       case "/v1/grade": return json(await gradeAnswer(ctx, parse(GradeRequest, body)));
       case "/v1/teacher": return json(await teacherChat(ctx, parse(TeacherRequest, body)));
       case "/v1/report": return json(await reportItem(ctx, parse(ReportRequest, body)));
+      case "/v1/tts": return json(await synthesize(ctx, parse(TtsRequest, body)));
       case "/v1/video/session": return json(await createVideoSession(ctx, parse(VideoSessionRequest, body)));
       default: throw new ApiError(404, "not_found", "Not found.");
     }

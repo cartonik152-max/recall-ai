@@ -141,7 +141,42 @@ class VoiceEngine(private val context: Context) {
         }
     }
 
+    private var track: android.media.AudioTrack? = null
+
+    /** Plays 16-bit mono PCM (the natural server voice) and reports SPEAKING while it plays. */
+    fun playPcm(pcm: ByteArray, sampleRate: Int, onDone: () -> Unit) {
+        stopSpeaking()
+        val t = runCatching {
+            android.media.AudioTrack.Builder()
+                .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sampleRate).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(pcm.size.coerceAtLeast(2))
+                .build()
+        }.getOrNull() ?: run { onDone(); return }
+        track = t
+        t.write(pcm, 0, pcm.size)
+        val frames = pcm.size / 2
+        t.notificationMarkerPosition = (frames - 1).coerceAtLeast(1)
+        t.setPlaybackPositionUpdateListener(object : android.media.AudioTrack.OnPlaybackPositionUpdateListener {
+            override fun onMarkerReached(track: android.media.AudioTrack?) {
+                _state.value = VoiceState.IDLE
+                releaseTrack()
+                onDone()
+            }
+            override fun onPeriodicNotification(track: android.media.AudioTrack?) {}
+        })
+        _state.value = VoiceState.SPEAKING
+        t.play()
+    }
+
+    private fun releaseTrack() {
+        track?.let { runCatching { it.stop() }; it.release() }
+        track = null
+    }
+
     fun stopSpeaking() {
+        releaseTrack()
         if (tts?.isSpeaking == true) tts?.stop()
         if (_state.value == VoiceState.SPEAKING) _state.value = VoiceState.IDLE
     }

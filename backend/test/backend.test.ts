@@ -328,3 +328,23 @@ test("testers listed in TESTER_IDS get Ultra; everyone else stays Free", async (
   const someone = await handle(req("/v1/account", undefined, { "x-install-id": "00000000-0000-4000-8000-000000000999" }), env, { store: new MemoryStore() });
   assert.equal(((await someone.json()) as { plan: string }).plan, "FREE");
 });
+
+test("tts: natural voice for voice/video plans; key stays server-side; free plan gets 403", async () => {
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, GEMINI_API_KEY: "g_secret" };
+  const free = await handle(req("/v1/tts", { text: "Cześć!", lang: "pl" }), env, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(free.status, 403);
+  const pro = { ...env, DEV_PLAN_OVERRIDE: "PRO" };
+  const ok = await handle(req("/v1/tts", { text: "Cześć, jestem Sarah.", lang: "pl", persona: "sarah" }), pro, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(ok.status, 200);
+  const body = (await ok.json()) as { audio: string; sampleRate: number };
+  assert.equal(body.sampleRate, 24000);
+  assert.ok(body.audio.length > 0);
+  assert.ok(!JSON.stringify(body).includes("g_secret"));
+  const call = up.calls.find((c) => c.url.includes(":generateContent"))!;
+  assert.equal(call.headers!["x-goog-api-key"], "g_secret");
+  const voice = (call.body as { generationConfig: { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } } }).generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName;
+  assert.equal(voice, "Aoede");
+  const nokey = await handle(req("/v1/tts", { text: "x", lang: "pl" }), { ...baseEnv, DEV_PLAN_OVERRIDE: "PRO" }, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(nokey.status, 503);
+});

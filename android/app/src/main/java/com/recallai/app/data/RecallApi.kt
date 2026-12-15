@@ -199,6 +199,14 @@ class RecallApi(
         )
     }
 
+    /** Natural teacher voice (server-side Gemini TTS): 16-bit mono PCM and its sample rate. */
+    suspend fun tts(text: String, lang: String, persona: String): Pair<ByteArray, Int> {
+        val res = call("/v1/tts", obj { "text" to text.take(1500); "lang" to lang; "persona" to persona }, readTimeoutMs = 30_000)
+        val pcm = java.util.Base64.getDecoder().decode(res.str("audio"))
+        if (pcm.isEmpty()) throw ApiException(ApiException.Kind.SERVICE, "empty audio")
+        return pcm to res.int("sampleRate", 24_000)
+    }
+
     /** The plan the server grants this install (verified purchase, or a tester listed on the server). */
     suspend fun serverPlan(): Plan = call("/v1/account", null, readTimeoutMs = 15_000).str("plan").let { p ->
         Plan.entries.firstOrNull { it.name == p } ?: Plan.FREE

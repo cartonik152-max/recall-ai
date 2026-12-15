@@ -20,6 +20,13 @@ class PcmTest {
         return b.array()
     }
 
+    @Test fun rawPcmFromTheVoiceServiceResamplesTo16k() {
+        val raw = ByteBuffer.allocate(24_000 * 2).order(ByteOrder.LITTLE_ENDIAN).apply { repeat(24_000) { putShort(500) } }.array()
+        val out = Pcm.toMono16k(Pcm.fromPcm16(raw, 24_000))
+        assertEquals(16_000 * 2, out.size)
+        assertEquals(500, ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN).getShort(200).toInt())
+    }
+
     @Test fun parsesAndResamplesTo16kMono() {
         val parsed = Pcm.parseWav(wav(24_000, 2, ShortArray(48_000) { 1000 }))
         assertNotNull(parsed)

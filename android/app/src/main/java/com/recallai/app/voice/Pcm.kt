@@ -7,6 +7,12 @@ import java.nio.ByteOrder
 object Pcm {
     data class Wav(val sampleRate: Int, val channels: Int, val samples: ShortArray)
 
+    /** Raw little-endian 16-bit mono PCM (as returned by the voice service) as a [Wav]. */
+    fun fromPcm16(bytes: ByteArray, sampleRate: Int): Wav {
+        val b = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        return Wav(sampleRate, 1, ShortArray(bytes.size / 2) { b.getShort(it * 2) })
+    }
+
     fun parseWav(bytes: ByteArray): Wav? {
         if (bytes.size < 44) return null
         val b = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)

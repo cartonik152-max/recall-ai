@@ -93,6 +93,13 @@ export const ReportRequest = z.object({
 });
 export type ReportRequest = z.infer<typeof ReportRequest>;
 
+export const TtsRequest = z.object({
+  text: shortText(1500).min(1),
+  lang,
+  persona: z.enum(["anna", "sarah"]).default("anna"),
+});
+export type TtsRequest = z.infer<typeof TtsRequest>;
+
 export const VideoSessionRequest = z.object({
   subject: shortText(80).default(""),
   quality: z.enum(["high", "low"]).default("high"),
