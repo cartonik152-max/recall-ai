@@ -11,7 +11,7 @@ import { generateQuiz } from "./pipeline/quiz.ts";
 import { generateFlashcards } from "./pipeline/flashcards.ts";
 import { generatePanic } from "./pipeline/panic.ts";
 import { gradeAnswer, reportItem, teacherChat } from "./pipeline/tutor.ts";
-import { createVideoSession } from "./pipeline/video.ts";
+import { createVideoSession, videoTrialSecondsLeft } from "./pipeline/video.ts";
 
 export const API_VERSION = "1";
 const INSTALL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,6 +63,8 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
       quotas: new Quotas(store, now),
       cache: new GenericCache(store),
       caller: installId,
+      ip,
+      now,
     };
 
     if (req.method === "GET" && url.pathname === "/v1/account") {
@@ -72,6 +74,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
         plan,
         services: { ai: cfg.groqKey !== null, video: cfg.simliKey !== null && Object.keys(cfg.simliFaces).length > 0 },
         limits: { quiz: q.quiz, flashcards: q.flashcards, teacher: q.teacher, panic: q.panic, videoMinutesPerMonth: q.videoMinutesPerMonth },
+        videoTrialSecondsLeft: q.video ? 0 : await videoTrialSecondsLeft(ctx),
         used: { quiz: await used("quiz"), flashcards: await used("flashcards"), teacher: await used("teacher"), panic: await used("panic"), videoMinutes: await used("video_minutes", "month") },
       });
     }

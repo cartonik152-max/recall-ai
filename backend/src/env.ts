@@ -18,6 +18,8 @@ export interface Env {
   SIMLI_BASE_URL?: string;
   /** Comma-separated "subject:faceId" pairs, e.g. "math:abc,biology:def,default:xyz". */
   SIMLI_FACES?: string;
+  /** Most free 5-minute video trials started per day across all users (cost guard). Default 50. */
+  VIDEO_TRIAL_DAILY_CAP?: string;
 
   /** Google Play subscription verification. */
   PLAY_PACKAGE_NAME?: string;
@@ -49,10 +51,16 @@ export interface Config {
   simliKey: string | null;
   simliBaseUrl: string;
   simliFaces: Record<string, string>;
+  videoTrialDailyCap: number;
   playPackage: string | null;
   playServiceAccount: string | null;
   production: boolean;
   devPlanOverride: string | null;
+}
+
+function trialCap(raw: string | undefined) {
+  const n = Number(raw ?? "50");
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 50;
 }
 
 function parsePrice(raw: string | undefined, fallback: [number, number]) {
@@ -90,6 +98,7 @@ export function loadConfig(env: Env): Config {
     simliKey: env.SIMLI_API_KEY || null,
     simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",
     simliFaces: faces,
+    videoTrialDailyCap: trialCap(env.VIDEO_TRIAL_DAILY_CAP),
     playPackage: env.PLAY_PACKAGE_NAME || null,
     playServiceAccount: env.PLAY_SERVICE_ACCOUNT_JSON || null,
     production,

@@ -221,11 +221,11 @@ test("report: re-check result is returned for confirmed mistakes", async () => {
   assert.equal(body.corrected.correctIndex, 1);
 });
 
-test("video: Ultra only, explicit not-configured, key stays server-side", async () => {
+test("video: explicit not-configured, key stays server-side", async () => {
   const store = new MemoryStore();
   const up = fakeUpstream({});
   const free = await handle(req("/v1/video/session", {}), baseEnv, { store, fetchImpl: up.fetchImpl });
-  assert.equal(free.status, 403);
+  assert.equal(free.status, 503, "not configured is reported before any free lesson is used");
   const ultra = { ...baseEnv, DEV_PLAN_OVERRIDE: "ULTRA" };
   const nc = await handle(req("/v1/video/session", {}), ultra, { store, fetchImpl: up.fetchImpl });
   assert.equal(((await nc.json()) as { error: { code: string } }).error.code, "not_configured");
@@ -250,4 +250,51 @@ test("rate limiting kicks in for bursts", async () => {
   let last = 0;
   for (let i = 0; i < 31; i++) last = (await handle(req("/v1/account"), baseEnv, { store, now: () => 1_000_000 })).status;
   assert.equal(last, 429);
+});
+
+test("video: one free 5-minute lesson per install, reconnects share it, then Ultra is required", async () => {
+  const store = new MemoryStore();
+  const up = fakeUpstream({});
+  let t = Date.UTC(2026, 11, 15, 12, 0, 0);
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const deps = { store, fetchImpl: up.fetchImpl, now: () => t };
+  const ip = { "cf-connecting-ip": "203.0.113.7" };
+
+  const acc0 = (await (await handle(req("/v1/account", undefined, ip), env, deps)).json()) as { videoTrialSecondsLeft: number };
+  assert.equal(acc0.videoTrialSecondsLeft, 300);
+
+  const first = await handle(req("/v1/video/session", { subject: "Physics" }, ip), env, deps);
+  assert.equal(first.status, 200);
+  const b1 = (await first.json()) as { trial: boolean; maxSeconds: number };
+  assert.equal(b1.trial, true);
+  assert.equal(b1.maxSeconds, 300);
+  assert.equal(up.calls.filter((c) => c.url.endsWith("/compose/token"))[0]!.body!.maxSessionLength, 300);
+
+  t += 120_000; // reconnect two minutes later continues the same lesson
+  const second = await handle(req("/v1/video/session", { subject: "Physics" }, ip), env, deps);
+  assert.equal(((await second.json()) as { maxSeconds: number }).maxSeconds, 180);
+
+  t += 200_000; // past five minutes
+  const over = await handle(req("/v1/video/session", { subject: "Physics" }, ip), env, deps);
+  assert.equal(over.status, 403);
+  assert.equal(((await over.json()) as { error: { code: string } }).error.code, "plan_required");
+  const acc1 = (await (await handle(req("/v1/account", undefined, ip), env, deps)).json()) as { videoTrialSecondsLeft: number };
+  assert.equal(acc1.videoTrialSecondsLeft, 0);
+});
+
+test("video: free lessons are capped per network and per day", async () => {
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const deps = { store: new MemoryStore(), fetchImpl: up.fetchImpl };
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const start = (n: number, ip: string, e: Record<string, string> = env) =>
+    handle(req("/v1/video/session", { subject: "x" }, { "x-install-id": id(n), "cf-connecting-ip": ip }), e, deps);
+  for (let n = 1; n <= 3; n++) assert.equal((await start(n, "198.51.100.1")).status, 200);
+  assert.equal((await start(4, "198.51.100.1")).status, 403, "fourth reinstall on the same network gets no new lesson");
+
+  const capped = { ...env, VIDEO_TRIAL_DAILY_CAP: "4" };
+  assert.equal((await start(5, "198.51.100.2", capped)).status, 200);
+  const r = await start(6, "198.51.100.3", capped);
+  assert.equal(r.status, 429);
+  assert.equal(((await r.json()) as { error: { code: string } }).error.code, "quota_exceeded");
 });

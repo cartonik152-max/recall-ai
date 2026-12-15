@@ -6,6 +6,7 @@
 - Groq GPT-OSS models: searches on 2026-12-14 found **conflicting third-party reports** of current prices, including a reported change effective 1 December 2026. Verify on Groq's own pricing page and in your billing dashboard before launch.
 - The budget guard therefore uses deliberately pessimistic defaults: 120B `$0.40 in / $0.80 out` and 20B `$0.20 / $0.40` per 1M tokens (override with `PRICE_*`).
 - Simli: per-minute price not verified. Video quotas must be set from the real price.
+- Free video lesson: every new install can use 5 Simli minutes once. Worst case per day = `VIDEO_TRIAL_DAILY_CAP` (default 50) × 5 min = 250 Simli minutes. Lower the cap if that is too much for the real price.
 - On-device speech recognition, text-to-speech and OCR have no per-use cost to Recall.
 
 ## Rough per-action estimate (using the pessimistic prices — to be replaced by measured token counts)

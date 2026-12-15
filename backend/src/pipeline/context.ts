@@ -13,6 +13,9 @@ export interface Ctx {
   cache: GenericCache;
   store: Store;
   caller: string;
+  /** Client IP (abuse guards only; never stored beyond short-lived counters). */
+  ip: string;
+  now: () => number;
   plan: Plan;
   fetchImpl: FetchLike;
 }

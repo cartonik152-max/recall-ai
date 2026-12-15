@@ -184,7 +184,12 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ModeChip(R.string.teacher_mode_text, TeacherMode.TEXT, vm, unlocked = true, lockLabel = "") {}
                         ModeChip(R.string.teacher_mode_voice, TeacherMode.VOICE, vm, Entitlements.has(plan, Feature.VOICE_TEACHER), stringResource(R.string.plan_pro)) { nav.navigate(Routes.PAYWALL) }
-                        ModeChip(R.string.teacher_mode_video, TeacherMode.VIDEO, vm, Entitlements.has(plan, Feature.VIDEO_TEACHER), stringResource(R.string.plan_ultra)) { nav.navigate(Routes.PAYWALL) }
+                        val hasVideo = Entitlements.has(plan, Feature.VIDEO_TEACHER)
+                        val trialOpen = !hasVideo && !settings.videoTrialUsed
+                        ModeChip(
+                            R.string.teacher_mode_video, TeacherMode.VIDEO, vm, hasVideo || trialOpen, stringResource(R.string.plan_ultra),
+                            freeBadge = if (trialOpen) stringResource(R.string.video_trial_badge) else null,
+                        ) { nav.navigate(Routes.PAYWALL) }
                     }
                     Spacer(Modifier.height(8.dp))
                     DisclosureBanner(stringResource(if (vm.mode == TeacherMode.VIDEO) R.string.video_disclosure else R.string.teacher_disclosure))
@@ -199,7 +204,7 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
                     when (vm.mode) {
                         TeacherMode.TEXT -> ChatList(vm)
                         TeacherMode.VOICE -> VoicePanel(vm, personaName)
-                        TeacherMode.VIDEO -> VideoTeacherPanel(vm, persona, personaName, onEnd = { vm.mode = TeacherMode.TEXT })
+                        TeacherMode.VIDEO -> VideoTeacherPanel(vm, persona, personaName, onEnd = { vm.mode = TeacherMode.TEXT }, onUpgrade = { nav.navigate(Routes.PAYWALL) })
                     }
                 }
                 vm.error?.let { Box(Modifier.padding(horizontal = 16.dp)) { MessageCard(errorText(it), tone = Tone.ERROR) } }
@@ -222,12 +227,12 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
 }
 
 @Composable
-private fun ModeChip(label: Int, mode: TeacherMode, vm: TeacherViewModel, unlocked: Boolean, lockLabel: String, onLocked: () -> Unit) {
+private fun ModeChip(label: Int, mode: TeacherMode, vm: TeacherViewModel, unlocked: Boolean, lockLabel: String, freeBadge: String? = null, onLocked: () -> Unit) {
     SelectChip(
         stringResource(label), vm.mode == mode,
         { if (unlocked) { vm.voice.stopSpeaking(); vm.mode = mode } else onLocked() },
         icon = if (!unlocked) RecallIcons.Lock else when (mode) { TeacherMode.TEXT -> RecallIcons.Teacher; TeacherMode.VOICE -> RecallIcons.Mic; TeacherMode.VIDEO -> RecallIcons.Video },
-        badge = if (unlocked) null else lockLabel,
+        badge = if (unlocked) freeBadge else lockLabel,
     )
 }
 

@@ -62,9 +62,14 @@ import com.recallai.app.voice.VoiceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.recallai.app.ui.components.SecondaryButton
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LaunchedEffect
+import android.os.SystemClock
 import java.io.File
 
-enum class CallState { CONNECTING, CONNECTED, RECONNECTING, FAILED, NOT_CONFIGURED }
+enum class CallState { CONNECTING, CONNECTED, RECONNECTING, FAILED, NOT_CONFIGURED, TRIAL_OVER, BUSY }
 
 /** Receives events from the video page. Methods run on a WebView thread, so we hop to main. */
 class VideoBridge(private val onEvent: (String, String) -> Unit) {
@@ -84,7 +89,7 @@ private const val MAX_RECONNECTS = 3
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: String, onEnd: () -> Unit) {
+fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: String, onEnd: () -> Unit, onUpgrade: () -> Unit) {
     val c = LocalContainer.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -96,6 +101,9 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     var avatarSpeaking by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var ended by remember { mutableStateOf(false) }
+    /** Free lesson only: when the call must end (elapsedRealtime ms), and the seconds left for the badge. */
+    var trialDeadline by remember { mutableLongStateOf(0L) }
+    var trialLeft by remember { mutableIntStateOf(0) }
 
     fun js(code: String) { webView?.evaluateJavascript(code, null) }
 
@@ -103,11 +111,17 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
         scope.launch {
             runCatching { c.api.videoSession(persona.subjectKey, lowQuality) }
                 .onSuccess { s ->
+                    if (s.trial) trialDeadline = SystemClock.elapsedRealtime() + s.maxSeconds * 1000L
                     val ice = s.iceServersJson.replace("\\", "\\\\").replace("'", "\\'")
                     js("window.recall.start('${s.token.replace("'", "")}', '$ice')")
                 }
                 .onFailure { e ->
-                    call = if ((e as? ApiException)?.kind == ApiException.Kind.NOT_CONFIGURED) CallState.NOT_CONFIGURED else CallState.FAILED
+                    call = when ((e as? ApiException)?.kind) {
+                        ApiException.Kind.NOT_CONFIGURED -> CallState.NOT_CONFIGURED
+                        ApiException.Kind.PLAN_REQUIRED -> { c.settings.markVideoTrialUsed(); CallState.TRIAL_OVER }
+                        ApiException.Kind.QUOTA -> CallState.BUSY
+                        else -> CallState.FAILED
+                    }
                 }
         }
     }
@@ -120,7 +134,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
             "speaking" -> avatarSpeaking = true
             "silent" -> avatarSpeaking = false
             "error", "disconnected" -> {
-                if (call == CallState.NOT_CONFIGURED) return
+                if (call == CallState.NOT_CONFIGURED || call == CallState.TRIAL_OVER || call == CallState.BUSY) return
                 if (reconnects < MAX_RECONNECTS) {
                     reconnects++
                     lowQuality = true // adaptive quality: lower resolution, keep video
@@ -152,12 +166,34 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() }
 
+    // Free lesson countdown: ends the call at five minutes and offers Ultra.
+    LaunchedEffect(trialDeadline) {
+        if (trialDeadline == 0L) return@LaunchedEffect
+        while (true) {
+            trialLeft = ((trialDeadline - SystemClock.elapsedRealtime()) / 1000).toInt().coerceAtLeast(0)
+            if (trialLeft == 0) break
+            delay(1000)
+        }
+        ended = true
+        vm.voice.stopListening(); vm.voice.stopSpeaking()
+        js("window.recall.stop()")
+        c.settings.markVideoTrialUsed()
+        call = CallState.TRIAL_OVER
+    }
+
     DisposableEffect(Unit) {
         onDispose { ended = true; webView?.evaluateJavascript("window.recall.stop()", null); webView?.destroy(); webView = null }
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (call == CallState.NOT_CONFIGURED) { MessageCard(stringResource(R.string.video_not_configured), tone = Tone.WARN); return@Column }
+        if (call == CallState.TRIAL_OVER) {
+            MessageCard(stringResource(R.string.video_trial_over), tone = Tone.INFO, actionLabel = stringResource(R.string.video_trial_cta), onAction = onUpgrade)
+            Spacer(Modifier.height(12.dp))
+            SecondaryButton(stringResource(R.string.video_back_to_chat), onEnd)
+            return@Column
+        }
+        if (call == CallState.BUSY) { MessageCard(stringResource(R.string.video_trial_busy), tone = Tone.WARN); return@Column }
         Box(Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(RecallColors.Secondary)) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -181,6 +217,9 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                 },
             )
             Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Badge(personaName + " · " + stringResource(R.string.teacher_ai_badge), RecallColors.Card, RecallColors.GreenText) }
+            if (trialDeadline != 0L && call == CallState.CONNECTED) Box(Modifier.align(Alignment.TopEnd).padding(12.dp)) {
+                Badge(stringResource(R.string.video_trial_left, "%d:%02d".format(trialLeft / 60, trialLeft % 60)))
+            }
             if (lowQuality && call == CallState.CONNECTED) Box(Modifier.align(Alignment.BottomCenter).padding(12.dp)) { Badge(stringResource(R.string.video_low_quality)) }
             if (call != CallState.CONNECTED && call != CallState.FAILED) {
                 Box(Modifier.fillMaxSize().background(Color(0x99FFFDF7)), contentAlignment = Alignment.Center) {

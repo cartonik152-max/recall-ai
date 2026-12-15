@@ -330,4 +330,11 @@
     <string name="cards_term">Pojęcie</string>
     <string name="cards_definition">Definicja</string>
     <string name="cards_swipe_hint">Przesuń w prawo, jeśli umiesz, w lewo – jeśli jeszcze nie</string>
+    <string name="pf_video_trial">Jedna darmowa 5-minutowa lekcja wideo</string>
+    <string name="video_trial_badge">5 min gratis</string>
+    <string name="video_trial_left">Darmowa lekcja · %1$s</string>
+    <string name="video_trial_over">Twoja darmowa 5-minutowa lekcja wideo dobiegła końca. Z Recall Ultra możesz dalej uczyć się twarzą w twarz z nauczycielem.</string>
+    <string name="video_trial_cta">Zobacz Ultra</string>
+    <string name="video_back_to_chat">Wróć do czatu</string>
+    <string name="video_trial_busy">Dzisiejsze darmowe lekcje wideo już się rozeszły. Spróbuj jutro.</string>
 </resources>

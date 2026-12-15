@@ -39,7 +39,8 @@ class ApiException(val kind: Kind, message: String? = null) : Exception(message 
 data class GradeResult(val verdict: String, val feedback: String)
 data class TeacherReply(val text: String, val safety: String)
 data class ReportResult(val confirmed: Boolean, val explanation: String, val answer: String?, val correctIndex: Int, val correctedExplanation: String?)
-data class VideoSession(val token: String, val iceServersJson: String, val maxMinutes: Int, val resolution: Int)
+/** [trial] = the free 5-minute lesson (no Ultra); [maxSeconds] = how long this call may last. */
+data class VideoSession(val token: String, val iceServersJson: String, val maxMinutes: Int, val resolution: Int, val trial: Boolean, val maxSeconds: Int)
 
 /**
  * Client for the Recall backend. The app never holds AI provider keys: every AI call goes through
@@ -197,6 +198,6 @@ class RecallApi(
 
     suspend fun videoSession(subject: String, lowQuality: Boolean): VideoSession {
         val res = call("/v1/video/session", obj { "subject" to subject; "quality" to if (lowQuality) "low" else "high" }, readTimeoutMs = 20_000)
-        return VideoSession(res.str("sessionToken"), (res["iceServers"] ?: JsonValue.Arr(emptyList())).toJsonString(), res.int("maxMinutes", 10), res.int("resolution", 768))
+        return VideoSession(res.str("sessionToken"), (res["iceServers"] ?: JsonValue.Arr(emptyList())).toJsonString(), res.int("maxMinutes", 10), res.int("resolution", 768), res.bool("trial"), res.int("maxSeconds", res.int("maxMinutes", 10) * 60))
     }
 }

@@ -349,4 +349,11 @@
     <string name="cards_term">Term</string>
     <string name="cards_definition">Definition</string>
     <string name="cards_swipe_hint">Swipe right if you know it, left if not yet</string>
+    <string name="pf_video_trial">One free 5-minute video lesson</string>
+    <string name="video_trial_badge">5 min free</string>
+    <string name="video_trial_left">Free lesson · %1$s</string>
+    <string name="video_trial_over">Your free 5-minute video lesson is over. Recall Ultra lets you keep learning face to face with your teacher.</string>
+    <string name="video_trial_cta">See Ultra</string>
+    <string name="video_back_to_chat">Back to chat</string>
+    <string name="video_trial_busy">Today\'s free video lessons are all taken. Please try again tomorrow.</string>
 </resources>

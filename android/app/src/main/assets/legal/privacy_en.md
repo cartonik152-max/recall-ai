@@ -10,6 +10,7 @@ DRAFT FOR LEGAL REVIEW — version 2026-12-14. Must be completed and approved by
 - Study requests (topic, settings, and text you typed or that was read from your photo/PDF on your phone): to generate quizzes, flashcards, revision notes and teacher replies.
 - Learning memory (names of concepts you find hard, with simple counts): stored on your device and sent with AI Teacher, quiz and Panic Mode requests so they can focus on your weak spots. This is a core part of the service; deleting your data (Settings → Delete all my data) erases it.
 - A random app identifier: to apply fair-use limits and prevent abuse. It is not linked to your identity and is reset when you delete your data.
+- Your network's IP address: used to limit abuse. For the one free video lesson it is kept only as a one-way hash inside a counter that is deleted after 30 days.
 - Subscription token from Google Play (paid plans only): to confirm your plan.
 - Voice tutoring uses your phone's own speech services; Recall's server receives only the text.
 - Photos and PDFs are converted to text on your phone. The images themselves are not uploaded.
@@ -17,7 +18,7 @@ DRAFT FOR LEGAL REVIEW — version 2026-12-14. Must be completed and approved by
 ## Who receives data
 - Our hosting provider: [name, region].
 - AI provider(s): [e.g. Groq, Inc. — region, retention, whether data is used for training: TO VERIFY].
-- Video avatar provider (Ultra video tutoring only): [e.g. Simli — TO VERIFY].
+- Video avatar provider (video tutoring: Ultra and the one free lesson): [e.g. Simli — TO VERIFY].
 - Google Play (payments).
 - [Lawyer: confirm transfers outside the EEA and safeguards.]
 

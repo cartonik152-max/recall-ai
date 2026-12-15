@@ -1,3 +1,4 @@
+import { videoTrialActive } from "./video.ts";
 import { ApiError } from "../http.ts";
 import { GradeOutput, ReportOutput, TeacherOutput, type GradeRequest, type ReportRequest, type TeacherRequest } from "../schemas.ts";
 import { prompts } from "../prompts.ts";
@@ -28,7 +29,7 @@ export async function gradeAnswer(ctx: Ctx, req: GradeRequest) {
 export async function teacherChat(ctx: Ctx, req: TeacherRequest) {
   const q = QUOTAS[ctx.plan];
   if (req.mode === "voice" && !q.voice) throw new ApiError(403, "plan_required", "Voice tutoring is part of Recall Pro.");
-  if (req.mode === "video" && !q.video) throw new ApiError(403, "plan_required", "Video tutoring is part of Recall Ultra.");
+  if (req.mode === "video" && !q.video && !(await videoTrialActive(ctx))) throw new ApiError(403, "plan_required", "Video tutoring is part of Recall Ultra.");
   const last = req.messages[req.messages.length - 1]!;
   if (last.role !== "user") throw new ApiError(400, "bad_request", "The last message must be from the student.");
 

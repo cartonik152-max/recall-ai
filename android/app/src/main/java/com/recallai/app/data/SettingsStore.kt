@@ -32,6 +32,8 @@ data class AppSettings(
     val adsDay: String = "",
     val adsShownOnDay: Int = 0,
     val debugPlan: String = "",
+    /** The one free 5-minute video lesson has been used (the server is the source of truth). */
+    val videoTrialUsed: Boolean = false,
 ) {
     /**
      * Age at or below which parental consent is required before AI features process the student's
@@ -72,6 +74,7 @@ class SettingsStore(context: Context) {
         adsDay = prefs.getString("ads_day", "") ?: "",
         adsShownOnDay = prefs.getInt("ads_shown", 0),
         debugPlan = prefs.getString("debug_plan", "") ?: "",
+        videoTrialUsed = prefs.getBoolean("video_trial_used", false),
     )
 
     private fun update(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -90,6 +93,7 @@ class SettingsStore(context: Context) {
     fun setVoiceSpeed(v: Float) = update { putFloat("voice_speed", v.coerceIn(0.6f, 1.4f)) }
     fun setPersona(id: String) = update { putString("persona", id) }
     fun setDebugPlan(v: String) = update { putString("debug_plan", v) }
+    fun markVideoTrialUsed() { if (!_settings.value.videoTrialUsed) update { putBoolean("video_trial_used", true) } }
     /** Full-screen ads shown on [day] (yyyy-MM-dd, device time zone). */
     fun adsShownOn(day: String): Int = if (_settings.value.adsDay == day) _settings.value.adsShownOnDay else 0
     fun recordAdShown(day: String) = update { putString("ads_day", day); putInt("ads_shown", adsShownOn(day) + 1) }

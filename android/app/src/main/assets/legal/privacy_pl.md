@@ -10,6 +10,7 @@ WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Przed publikacją m
 - Zapytania do nauki (temat, ustawienia oraz tekst wpisany lub odczytany ze zdjęcia/PDF na Twoim telefonie): aby tworzyć quizy, fiszki, notatki i odpowiedzi nauczyciela.
 - Pamięć nauki (nazwy trudnych zagadnień i proste liczniki): przechowywana na urządzeniu i wysyłana z zapytaniami do Nauczyciela AI, quizów i Trybu Paniki, aby mogły skupić się na Twoich słabych punktach. To podstawowa część usługi; usunięcie danych (Ustawienia → Usuń wszystkie moje dane) ją kasuje.
 - Losowy identyfikator aplikacji: do limitów uczciwego użytkowania i ochrony przed nadużyciami. Nie jest powiązany z Twoją tożsamością i jest resetowany po usunięciu danych.
+- Adres IP Twojej sieci: do ochrony przed nadużyciami. W przypadku jednej darmowej lekcji wideo przechowujemy go wyłącznie jako jednokierunkowy skrót (hash) w liczniku, który jest usuwany po 30 dniach.
 - Token subskrypcji z Google Play (tylko plany płatne): aby potwierdzić plan.
 - Lekcje głosowe korzystają z usług mowy Twojego telefonu; serwer Recall otrzymuje tylko tekst.
 - Zdjęcia i PDF-y są zamieniane na tekst na Twoim telefonie. Same obrazy nie są wysyłane.
@@ -17,7 +18,7 @@ WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Przed publikacją m
 ## Odbiorcy danych
 - Dostawca hostingu: [nazwa, region].
 - Dostawca AI: [np. Groq, Inc. — region, okres przechowywania, czy dane służą do trenowania: DO SPRAWDZENIA].
-- Dostawca awatara wideo (tylko Ultra): [np. Simli — DO SPRAWDZENIA].
+- Dostawca awatara wideo (lekcje wideo: Ultra i jedna darmowa lekcja): [np. Simli — DO SPRAWDZENIA].
 - Google Play (płatności).
 - [Prawnik: potwierdzić przekazywanie danych poza EOG i zabezpieczenia.]
 

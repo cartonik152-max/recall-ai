@@ -223,7 +223,7 @@ fun PaywallScreen(nav: NavController) {
                     Spacer(Modifier.height(14.dp))
                     if (availability == BillingAvailability.UNAVAILABLE) { MessageCard(stringResource(R.string.paywall_unavailable), tone = Tone.WARN); Spacer(Modifier.height(12.dp)) }
 
-                    Box(Modifier.appear(0)) { PlanCard(Plan.FREE, plan, listOf(R.string.pf_quiz_limited, R.string.pf_practice, R.string.pf_text_teacher, R.string.pf_panic, R.string.pf_ads), emptyList(), availability, null) }
+                    Box(Modifier.appear(0)) { PlanCard(Plan.FREE, plan, listOf(R.string.pf_quiz_limited, R.string.pf_practice, R.string.pf_text_teacher, R.string.pf_video_trial, R.string.pf_panic, R.string.pf_ads), emptyList(), availability, null) }
                     Spacer(Modifier.height(12.dp))
                     Box(Modifier.appear(1)) { PlanCard(Plan.PRO, plan, listOf(R.string.pf_more_ai, R.string.pf_voice, R.string.pf_photo_pdf, R.string.pf_personal, R.string.pf_no_ads), offers.filter { it.plan == Plan.PRO }, availability) { o ->
                         (context as? Activity)?.let { c.billing.launchPurchase(it, o) }
