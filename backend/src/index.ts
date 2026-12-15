@@ -50,7 +50,8 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
     if (!INSTALL_ID.test(installId)) throw new ApiError(400, "bad_request", "Missing app identifier.");
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
-    const limiter = new RateLimiter(store, now);
+    // Burst limits stay in memory: they would use most of KV's free daily writes and need no durability.
+    const limiter = new RateLimiter(deps.store ?? fallbackStore, now);
     await limiter.hit(`ip:${ip}`, 120, 60);
     await limiter.hit(`id:${installId}`, 30, 60);
 

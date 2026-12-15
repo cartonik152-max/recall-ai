@@ -35,6 +35,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
         buildConfigField("String", "TERMS_VERSION", "\"2026-12-14\"")
+        // Free 5-minute video lesson. Off: Simli minutes cost money. Turn on together with VIDEO_TRIAL_DAILY_CAP on the server.
+        buildConfigField("boolean", "VIDEO_TRIAL", (providers.gradleProperty("recall.videoTrial").orNull == "true").toString())
         // AdMob (not secrets). Debug builds use Google's official TEST ad unit so no real ads are clicked by accident.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3788270008299237~7973346324"
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3788270008299237/6991437148\"")

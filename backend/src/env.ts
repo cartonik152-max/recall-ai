@@ -18,7 +18,7 @@ export interface Env {
   SIMLI_BASE_URL?: string;
   /** Comma-separated "subject:faceId" pairs, e.g. "math:abc,biology:def,default:xyz". */
   SIMLI_FACES?: string;
-  /** Most free 5-minute video trials started per day across all users (cost guard). Default 50. */
+  /** Free 5-minute video lessons started per day across all users. Default 0 = off (Simli minutes cost money). */
   VIDEO_TRIAL_DAILY_CAP?: string;
 
   /** Google Play subscription verification. */
@@ -59,8 +59,8 @@ export interface Config {
 }
 
 function trialCap(raw: string | undefined) {
-  const n = Number(raw ?? "50");
-  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 50;
+  const n = Number(raw ?? "0");
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
 }
 
 function parsePrice(raw: string | undefined, fallback: [number, number]) {

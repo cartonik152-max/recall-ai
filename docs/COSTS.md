@@ -6,7 +6,9 @@
 - Groq GPT-OSS models: searches on 2026-12-14 found **conflicting third-party reports** of current prices, including a reported change effective 1 December 2026. Verify on Groq's own pricing page and in your billing dashboard before launch.
 - The budget guard therefore uses deliberately pessimistic defaults: 120B `$0.40 in / $0.80 out` and 20B `$0.20 / $0.40` per 1M tokens (override with `PRICE_*`).
 - Simli: per-minute price not verified. Video quotas must be set from the real price.
-- Free video lesson: every new install can use 5 Simli minutes once. Worst case per day = `VIDEO_TRIAL_DAILY_CAP` (default 50) × 5 min = 250 Simli minutes. Lower the cap if that is too much for the real price.
+- Simli price (simli.com/pricing, checked 2026-12-15): Free = 50 min/month and 1 concurrent session; Hobby $10/month = 1,000 min; Pro $49/month = 5,500 min. The free plan cannot carry Ultra's 300 min/user/month or more than one call at a time — upgrade Simli before selling Ultra.
+- Free video lesson: built but OFF (`VIDEO_TRIAL_DAILY_CAP=0`, app flag `recall.videoTrial`). Each lesson uses 5 Simli minutes, so Simli Free covers only ~10 a month (and they would block Ultra users' minutes).
+- Cloudflare KV free plan: 1,000 writes/day (≈ 200–250 AI requests/day). Over that, counting falls back to memory (fail-soft) — nothing is billed. Workers Paid ($5/month) raises it to 1M writes/month.
 - On-device speech recognition, text-to-speech and OCR have no per-use cost to Recall.
 
 ## Rough per-action estimate (using the pessimistic prices — to be replaced by measured token counts)

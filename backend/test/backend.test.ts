@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handle } from "../src/index.ts";
-import { MemoryStore } from "../src/limits.ts";
+import { KvStore, MemoryStore } from "../src/limits.ts";
 import { evaluate, evaluateOrNull } from "../src/math.ts";
 import { groundingCheck, mathCheck, quoteInMaterial, structuralCheck } from "../src/verify.ts";
 import { crisisScreen } from "../src/safety.ts";
@@ -256,7 +256,7 @@ test("video: one free 5-minute lesson per install, reconnects share it, then Ult
   const store = new MemoryStore();
   const up = fakeUpstream({});
   let t = Date.UTC(2026, 11, 15, 12, 0, 0);
-  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1", VIDEO_TRIAL_DAILY_CAP: "50" };
   const deps = { store, fetchImpl: up.fetchImpl, now: () => t };
   const ip = { "cf-connecting-ip": "203.0.113.7" };
 
@@ -284,7 +284,7 @@ test("video: one free 5-minute lesson per install, reconnects share it, then Ult
 
 test("video: free lessons are capped per network and per day", async () => {
   const up = fakeUpstream({});
-  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1", VIDEO_TRIAL_DAILY_CAP: "50" };
   const deps = { store: new MemoryStore(), fetchImpl: up.fetchImpl };
   const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const start = (n: number, ip: string, e: Record<string, string> = env) =>
@@ -301,7 +301,22 @@ test("video: free lessons are capped per network and per day", async () => {
 
 test("video: no free lessons without durable storage (KV), so they can't be reused after restarts", async () => {
   const up = fakeUpstream({});
-  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1", VIDEO_TRIAL_DAILY_CAP: "50" };
   const r = await handle(req("/v1/video/session", { subject: "x" }), env, { fetchImpl: up.fetchImpl });
   assert.equal(r.status, 403);
+});
+
+test("video: free lessons are off by default (they cost Simli minutes)", async () => {
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const r = await handle(req("/v1/video/session", { subject: "x" }), env, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 403);
+  assert.equal(up.calls.filter((c) => c.url.endsWith("/compose/token")).length, 0, "no Simli session is created");
+});
+
+test("KV over its free daily write limit: the app keeps working and counting", async () => {
+  const kv = { get: async () => null, put: async () => { throw new Error("KV put() limit exceeded for the day."); } };
+  const store = new KvStore(kv);
+  await store.put("q:x", "3", 60);
+  assert.equal(await store.get("q:x"), "3");
 });

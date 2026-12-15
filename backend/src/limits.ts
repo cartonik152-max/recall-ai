@@ -29,13 +29,31 @@ export class MemoryStore implements Store {
   }
 }
 
+/**
+ * Cloudflare KV, made fail-soft: the free plan allows 1,000 writes a day and then refuses writes.
+ * When KV fails we keep counting in memory, so the app keeps working, limits and the daily budget
+ * still apply (per server instance), and nothing is ever billed.
+ */
 export class KvStore implements Store {
+  private overlay = new MemoryStore();
+  private overlayKeys = new Set<string>();
   constructor(private kv: KVNamespaceLike) {}
-  get(key: string) {
-    return this.kv.get(key);
+  async get(key: string) {
+    if (this.overlayKeys.has(key)) return this.overlay.get(key);
+    try {
+      return await this.kv.get(key);
+    } catch {
+      return this.overlay.get(key);
+    }
   }
-  put(key: string, value: string, ttlSeconds: number) {
-    return this.kv.put(key, value, { expirationTtl: Math.max(60, ttlSeconds) });
+  async put(key: string, value: string, ttlSeconds: number) {
+    try {
+      await this.kv.put(key, value, { expirationTtl: Math.max(60, ttlSeconds) });
+      if (this.overlayKeys.delete(key)) await this.overlay.put(key, value, 1);
+    } catch {
+      this.overlayKeys.add(key);
+      await this.overlay.put(key, value, ttlSeconds);
+    }
   }
 }
 

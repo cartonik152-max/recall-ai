@@ -1,5 +1,6 @@
 package com.recallai.app.ui.teacher
 
+import com.recallai.app.BuildConfig
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -185,7 +186,7 @@ fun TeacherScreen(nav: NavController, concept: String, subject: String) {
                         ModeChip(R.string.teacher_mode_text, TeacherMode.TEXT, vm, unlocked = true, lockLabel = "") {}
                         ModeChip(R.string.teacher_mode_voice, TeacherMode.VOICE, vm, Entitlements.has(plan, Feature.VOICE_TEACHER), stringResource(R.string.plan_pro)) { nav.navigate(Routes.PAYWALL) }
                         val hasVideo = Entitlements.has(plan, Feature.VIDEO_TEACHER)
-                        val trialOpen = !hasVideo && !settings.videoTrialUsed
+                        val trialOpen = BuildConfig.VIDEO_TRIAL && !hasVideo && !settings.videoTrialUsed
                         ModeChip(
                             R.string.teacher_mode_video, TeacherMode.VIDEO, vm, hasVideo || trialOpen, stringResource(R.string.plan_ultra),
                             freeBadge = if (trialOpen) stringResource(R.string.video_trial_badge) else null,

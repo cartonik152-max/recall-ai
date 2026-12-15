@@ -29,7 +29,7 @@ async function trialStartedAt(ctx: Ctx): Promise<number | null> {
 
 /** Seconds left in this install's free lesson (0 when used up, VIDEO_TRIAL_SECONDS when never started). */
 export async function videoTrialSecondsLeft(ctx: Ctx): Promise<number> {
-  if (!ctx.durableStore) return 0;
+  if (!ctx.durableStore || ctx.cfg.videoTrialDailyCap === 0) return 0;
   const started = await trialStartedAt(ctx);
   if (started === null) return VIDEO_TRIAL_SECONDS;
   return Math.max(0, VIDEO_TRIAL_SECONDS - Math.floor((ctx.now() - started) / 1000));
@@ -48,6 +48,9 @@ async function startOrContinueTrial(ctx: Ctx): Promise<{ seconds: number; isNew:
     const left = await videoTrialSecondsLeft(ctx);
     if (left < MIN_TRIAL_SECONDS) throw new ApiError(403, "plan_required", "Your free video lesson is used up. Video tutoring is part of Recall Ultra.");
     return { seconds: left, isNew: false };
+  }
+  if (ctx.cfg.videoTrialDailyCap === 0) {
+    throw new ApiError(403, "plan_required", "Video tutoring is part of Recall Ultra.");
   }
   if (!ctx.durableStore) {
     throw new ApiError(403, "plan_required", "Free video lessons are not available on this server yet. Video tutoring is part of Recall Ultra.");
