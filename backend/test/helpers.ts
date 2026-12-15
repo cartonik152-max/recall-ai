@@ -32,8 +32,11 @@ export function fakeUpstream(handlers: Record<string, Handler | unknown[]>) {
       const content = typeof out === "string" ? out : JSON.stringify(out);
       return new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 1000, completion_tokens: 500 } }), { status: 200 });
     }
+    if (url.includes("tts.speech.microsoft.com")) {
+      calls.push({ url, headers, body: undefined });
+      return new Response(new Uint8Array([0, 0, 16, 0, 32, 0]), { status: 200 });
+    }
     calls.push({ url, headers, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-    if (url.includes(":generateContent")) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: "AAAAAA==" } }] } }] }));
     if (url.endsWith("/compose/token")) return new Response(JSON.stringify({ session_token: "tok_123", warnings: [] }));
     if (url.endsWith("/compose/ice")) return new Response(JSON.stringify([{ urls: ["turn:example"] }]));
     return new Response("not found", { status: 404 });

@@ -329,9 +329,9 @@ test("testers listed in TESTER_IDS get Ultra; everyone else stays Free", async (
   assert.equal(((await someone.json()) as { plan: string }).plan, "FREE");
 });
 
-test("tts: natural voice for voice/video plans; key stays server-side; free plan gets 403", async () => {
+test("tts: Azure voice for Pro/Ultra, key stays server-side, free plan 403, no key 503", async () => {
   const up = fakeUpstream({});
-  const env = { ...baseEnv, GEMINI_API_KEY: "g_secret" };
+  const env = { ...baseEnv, AZURE_SPEECH_KEY: "az_secret" };
   const free = await handle(req("/v1/tts", { text: "Cześć!", lang: "pl" }), env, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
   assert.equal(free.status, 403);
   const pro = { ...env, DEV_PLAN_OVERRIDE: "PRO" };
@@ -339,12 +339,27 @@ test("tts: natural voice for voice/video plans; key stays server-side; free plan
   assert.equal(ok.status, 200);
   const body = (await ok.json()) as { audio: string; sampleRate: number };
   assert.equal(body.sampleRate, 24000);
-  assert.ok(body.audio.length > 0);
-  assert.ok(!JSON.stringify(body).includes("g_secret"));
-  const call = up.calls.find((c) => c.url.includes(":generateContent"))!;
-  assert.equal(call.headers!["x-goog-api-key"], "g_secret");
-  const voice = (call.body as { generationConfig: { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } } }).generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName;
-  assert.equal(voice, "Aoede");
+  assert.equal(body.audio, "AAAQACAA");
+  assert.ok(!JSON.stringify(body).includes("az_secret"));
+  const call = up.calls.find((c) => c.url.includes("tts.speech.microsoft.com"))!;
+  assert.equal(call.headers!["ocp-apim-subscription-key"], "az_secret");
+  assert.ok(call.url.startsWith("https://westeurope."));
   const nokey = await handle(req("/v1/tts", { text: "x", lang: "pl" }), { ...baseEnv, DEV_PLAN_OVERRIDE: "PRO" }, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
   assert.equal(nokey.status, 503);
+});
+
+test("tts: monthly per-user cap and daily global budget protect costs", async () => {
+  const up = fakeUpstream({});
+  const store = new MemoryStore();
+  const ultra = { ...baseEnv, AZURE_SPEECH_KEY: "k", DEV_PLAN_OVERRIDE: "ULTRA", TTS_DAILY_CHAR_BUDGET: "1000000" };
+  const big = "a".repeat(1500);
+  let last = 200;
+  for (let n = 0; n < 101 && last === 200; n++) last = (await handle(req("/v1/tts", { text: big, lang: "pl" }), ultra, { store, fetchImpl: up.fetchImpl })).status;
+  assert.equal(last, 429, "Ultra stops at 150k characters a month");
+  const tight = { ...ultra, TTS_DAILY_CHAR_BUDGET: "2000" };
+  const s2 = new MemoryStore();
+  assert.equal((await handle(req("/v1/tts", { text: big, lang: "pl" }), tight, { store: s2, fetchImpl: up.fetchImpl })).status, 200);
+  const over = await handle(req("/v1/tts", { text: big, lang: "pl" }), tight, { store: s2, fetchImpl: up.fetchImpl });
+  assert.equal(over.status, 503);
+  assert.equal(((await over.json()) as { error: { code: string } }).error.code, "budget_exhausted");
 });

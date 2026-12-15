@@ -32,3 +32,8 @@ The backend records actual token usage per call (`Budget.record`). Log it for a 
 | Video minutes / month | 0 | 0 | 300 (provisional — depends on Simli price) |
 
 A Free user at every daily maximum costs roughly $0.08/day at the pessimistic prices; most users won't hit limits. Re-derive Pro/Ultra limits so that a heavy user stays well below the net subscription revenue after Google's fee and VAT. Do not advertise "unlimited".
+
+## Natural teacher voice (Azure Speech)
+- Price: roughly $15 per 1M characters for prebuilt neural voices (to confirm in the Azure calculator); F0 includes 0.5M characters/month free (testing only).
+- A 100-character sentence ≈ $0.0015; a typical 300-character teacher reply ≈ $0.0045.
+- Caps: Pro 60k, Ultra 150k characters per user per month (max ≈ $0.90 / $2.25 per user), `TTS_DAILY_CHAR_BUDGET` 60k characters/day across all users (max ≈ $0.90/day). Over a cap the app uses the phone's voice.

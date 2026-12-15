@@ -14,10 +14,12 @@ export interface Env {
   PRICE_VERIFIER?: string;
   PRICE_FAST?: string;
 
-  /** Secret. Google AI Studio key for natural teacher voices (Gemini TTS). Optional: without it the app uses the phone's voice. */
-  GEMINI_API_KEY?: string;
-  GEMINI_BASE_URL?: string;
-  TTS_MODEL?: string;
+  /** Secret. Azure Speech key for natural teacher voices (Pro/Ultra). Optional: without it the app uses the phone's voice. */
+  AZURE_SPEECH_KEY?: string;
+  /** Azure Speech region, e.g. "westeurope". */
+  AZURE_SPEECH_REGION?: string;
+  /** Most characters spoken by the natural voice per day across all users (cost guard). Default 60000. */
+  TTS_DAILY_CHAR_BUDGET?: string;
 
   SIMLI_API_KEY?: string;
   SIMLI_BASE_URL?: string;
@@ -56,9 +58,9 @@ export interface Config {
   moderationModel: string | null;
   dailyBudgetUsd: number;
   prices: Record<string, { input: number; output: number }>;
-  geminiKey: string | null;
-  geminiBaseUrl: string;
-  ttsModel: string;
+  azureSpeechKey: string | null;
+  azureSpeechRegion: string;
+  ttsDailyCharBudget: number;
   simliKey: string | null;
   simliBaseUrl: string;
   simliFaces: Record<string, string>;
@@ -107,9 +109,9 @@ export function loadConfig(env: Env): Config {
     moderationModel: env.MODERATION_MODEL || null,
     dailyBudgetUsd: Number(env.DAILY_BUDGET_USD ?? "5") || 5,
     prices,
-    geminiKey: env.GEMINI_API_KEY || null,
-    geminiBaseUrl: env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
-    ttsModel: env.TTS_MODEL || "gemini-2.5-flash-preview-tts",
+    azureSpeechKey: env.AZURE_SPEECH_KEY || null,
+    azureSpeechRegion: (env.AZURE_SPEECH_REGION || "westeurope").replace(/[^a-z0-9]/gi, ""),
+    ttsDailyCharBudget: Math.max(0, Math.floor(Number(env.TTS_DAILY_CHAR_BUDGET ?? "60000"))) || 0,
     simliKey: env.SIMLI_API_KEY || null,
     simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",
     simliFaces: faces,

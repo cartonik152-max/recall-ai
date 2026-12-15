@@ -14,6 +14,8 @@ GENERATION_MODEL = "openai/gpt-oss-120b"
 VERIFIER_MODEL = "openai/gpt-oss-20b"
 FAST_MODEL = "openai/gpt-oss-20b"
 DAILY_BUDGET_USD = "5"
+AZURE_SPEECH_REGION = "westeurope"
+TTS_DAILY_CHAR_BUDGET = "60000"
 
 # Secrets — set with `npx wrangler secret put NAME`, never commit them:
 #   GROQ_API_KEY, SIMLI_API_KEY, SIMLI_FACES, PLAY_PACKAGE_NAME, PLAY_SERVICE_ACCOUNT_JSON

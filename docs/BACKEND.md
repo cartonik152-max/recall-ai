@@ -29,7 +29,9 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
 | `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
 | `SIMLI_FACES` | yes | `stem:<Anna faceId>,humanities:<Sarah faceId>,default:<Anna faceId>` |
-| `GEMINI_API_KEY` | **do not set** | Gemini API terms forbid apps "directed towards or likely to be accessed by individuals under 18" and allow only paid tiers for EEA users, so Recall must not use it. The /v1/tts endpoint stays off without it; the app uses the phone's Google voice. A future voice provider must be checked for minors first. |
+| `AZURE_SPEECH_KEY` | no (secret) | Natural teacher voices (Azure Speech, prebuilt neural voices) for Pro/Ultra and the free video lesson. Without it the app uses the phone's voice. Caps: Pro 60k / Ultra 150k characters per user per month, plus `TTS_DAILY_CHAR_BUDGET` (default 60000) across everyone per day. Use the paid S0 tier before selling (F0 output isn't for commercial use). |
+| `AZURE_SPEECH_REGION` | no (var) | `westeurope` (in wrangler.toml). |
+| `GEMINI_API_KEY` | **never** | Gemini API terms forbid apps likely used by under-18s; removed. |
 | `TESTER_IDS` | no (secret) | Comma-separated app IDs (Settings → bottom, tap to copy) that get Ultra free for testing. The daily AI budget still applies. |
 | `VIDEO_TRIAL_DAILY_CAP` | no | `0` = free 5-minute video lesson **off** (default; Simli minutes cost money). Set e.g. `20` to turn it on, and build the app with `-Precall.videoTrial=true`. Each install gets one; max 3 per network per 30 days. |
 | `PLAY_PACKAGE_NAME` | no | `app.recallai.study` (the applicationId; the Kotlin namespace stays com.recallai.app) |

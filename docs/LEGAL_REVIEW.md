@@ -33,4 +33,4 @@ Recall is intended for students including minors. The app was built privacy-firs
 - **Groq** (quizzes, flashcards, teacher): its privacy policy says its services are not intended for under-18s. Confirm with Groq / a lawyer that a study app used by minors (incl. under-13s with parental consent) may send requests through our server, and on which agreement/DPA.
 - **Simli** (video avatar): no age terms found; confirm before selling Ultra.
 - **Gemini API**: not usable — its terms forbid apps likely used by under-18s (and require paid tiers for EEA users). Removed from the setup.
-- **Voices**: currently the phone's own "Speech Services by Google" engine (system service, nothing sent by us). Any cloud voice (e.g. Azure Speech, which needs a paid S0 tier for commercial output) must be checked first.
+- **Voices**: Free plan uses the phone's own engine ("Speech Services by Google" when installed). Pro/Ultra use Azure Speech prebuilt neural voices (Microsoft's AI code of conduct forbids exploiting/manipulating children; no 18+ app clause found). Use the paid S0 tier for commercial output; confirm DPA and EU data residency.

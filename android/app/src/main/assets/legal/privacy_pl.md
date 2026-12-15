@@ -18,7 +18,7 @@ WERSJA ROBOCZA DO WERYFIKACJI PRAWNEJ — wersja 2026-12-14. Przed publikacją m
 ## Odbiorcy danych
 - Dostawca hostingu: [nazwa, region].
 - Dostawca AI: [np. Groq, Inc. — region, okres przechowywania, czy dane służą do trenowania: DO SPRAWDZENIA].
-- Dostawca głosu dla mówionych odpowiedzi nauczyciela: Google (Gemini API). Wysyłany jest wyłącznie tekst odpowiedzi nauczyciela, nigdy słowa ani nagrania ucznia. [Prawnik: potwierdzić warunki Google i wykorzystanie danych w tym planie.]
+- Dostawca głosu dla mówionych odpowiedzi nauczyciela (Pro i Ultra): Microsoft Azure Speech (region UE). Wysyłany jest wyłącznie tekst odpowiedzi nauczyciela, nigdy słowa ani nagrania ucznia. W planie darmowym używany jest głos telefonu. [Prawnik: potwierdzić warunki i przetwarzanie danych przez Microsoft.]
 - Dostawca awatara wideo (lekcje wideo: Ultra i jedna darmowa lekcja): [np. Simli — DO SPRAWDZENIA].
 - Google Play (płatności).
 - [Prawnik: potwierdzić przekazywanie danych poza EOG i zabezpieczenia.]
