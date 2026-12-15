@@ -1,0 +1,8 @@
+
+com.recallai.app.ScreenshotTour:...
+
+Time: 125.487
+
+OK (3 tests)
+
+

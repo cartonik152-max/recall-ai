@@ -1,0 +1,15 @@
+--------- beginning of main
+12-15 17:32:46.216   839  6235 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-15 17:32:46.222   839  6235 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-15 17:32:46.826   520   546 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-15 17:32:46.826   520   546 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-15 17:32:46.829  1771  5786 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797355852082
+12-15 17:32:46.830  1771  5780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797355852081
+12-15 17:32:46.875  1771  5759 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797355852083
+12-15 17:32:47.173  1771  5786 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797355852077
+--------- beginning of system
+12-15 17:32:47.969   520  3497 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 17:32:48.011   520  2257 E ActivityManager: Unable to freeze binder for 3419: -11
+12-15 17:32:48.126  1771  2712 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797355852078
+12-15 17:32:48.139   397   397 E BpTransactionCompletedListener: Failed to transact (-32)
+12-15 17:32:48.274   520   547 E IPCThreadState: Binder transaction failure: 715162/29189/-22
