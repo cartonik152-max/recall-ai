@@ -2,12 +2,11 @@ name = "recall-ai-backend"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 
-# Optional: counters, generic cache and reports. Create with:
-#   npx wrangler kv namespace create RECALL_KV
-# then paste the id below.
-# [[kv_namespaces]]
-# binding = "RECALL_KV"
-# id = "<your-namespace-id>"
+# Durable counters (usage limits, daily AI budget, free video lessons), generic cache and reports.
+# The namespace id is not a secret.
+[[kv_namespaces]]
+binding = "RECALL_KV"
+id = "aac5977710884b219a5dee55d560b2f5"
 
 [vars]
 ENVIRONMENT = "production"
