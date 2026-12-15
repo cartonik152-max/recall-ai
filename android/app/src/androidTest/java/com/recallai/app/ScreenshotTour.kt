@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
@@ -85,7 +86,11 @@ class ScreenshotTour {
         tapTag("nav_library"); shot("11_library")
         tapTag("nav_progress"); shot("12_progress")
         tapTag("nav_settings"); shot("13_settings")
-        tapTag("settings_plan"); shot("14_paywall"); back()
+        tapTag("settings_plan"); Thread.sleep(2500); shot("14_paywall")
+        tapTag("paywall_tab_ultra"); Thread.sleep(1500); shot("15_paywall_ultra")
+        tapTag("paywall_tab_free"); Thread.sleep(1500); shot("15b_paywall_free"); back()
+        rule.onNodeWithTag("debug_signin_preview").performScrollTo().performClick(); shot("16_signin")
+        tapTag("auth_password"); shot("17_signin_focus"); back()
 
         tapTag("nav_home")
         tapTag("tile_${R.string.feature_quiz}"); shot("20_quiz_setup"); back()

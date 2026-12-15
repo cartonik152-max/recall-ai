@@ -103,6 +103,8 @@ object Routes {
     const val PANIC = "panic?topic={topic}&subject={subject}"
     const val PANIC_SESSION = "panic/session/{panicId}"
     const val PAYWALL = "paywall"
+    /** Debug builds only: look at the sign-in screen before Firebase is connected. */
+    const val AUTH_PREVIEW = "debug/signin"
     const val LEGAL = "legal/{doc}"
 
     private fun e(s: String?) = Uri.encode(s ?: "")
@@ -295,6 +297,7 @@ private fun RecallNavHost(nav: NavHostController, start: String) {
         }
         composable(Routes.PANIC_SESSION, listOf(str("panicId"))) { e -> PanicSessionScreen(nav, e.arguments?.getString("panicId").orEmpty()) }
         composable(Routes.PAYWALL) { PaywallScreen(nav) }
+        if (BuildConfig.DEBUG) composable(Routes.AUTH_PREVIEW) { com.recallai.app.ui.auth.SignInScreen(openLegal = { nav.navigate(Routes.legal(it)) }) }
         composable(Routes.LEGAL, listOf(str("doc"))) { e -> LegalScreen(onBack = { nav.popBackStack() }, doc = e.arguments?.getString("doc").orEmpty()) }
     }
 }

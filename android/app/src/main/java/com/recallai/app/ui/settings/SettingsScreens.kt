@@ -162,6 +162,9 @@ fun SettingsScreen(nav: NavController) {
                         // Debug builds only: preview paid screens. The server still verifies real purchases.
                         SectionLabel("Debug build: simulate plan (UI only)", Modifier.padding(top = 18.dp))
                         ChoiceRow(listOf("", "FREE", "PRO", "ULTRA"), s.debugPlan, { it.ifEmpty { "Play" } }, { c.settings.setDebugPlan(it) })
+                        Box(Modifier.testTag("debug_signin_preview")) {
+                            LinkRow("Preview sign-in screen (debug)", RecallIcons.Lock) { nav.navigate(Routes.AUTH_PREVIEW) }
+                        }
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
