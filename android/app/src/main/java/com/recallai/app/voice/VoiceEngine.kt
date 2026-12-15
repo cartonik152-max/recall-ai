@@ -91,10 +91,27 @@ class VoiceEngine(private val context: Context) {
         }
     }
 
+    /**
+     * Picks the most natural installed voice for [locale]: highest quality first, then voices that
+     * work offline. Phones often default to a low-quality voice even when a better free one exists.
+     */
+    private fun applyBestVoice(t: TextToSpeech, locale: Locale) {
+        t.language = locale
+        val best = runCatching {
+            t.voices.orEmpty()
+                .filter { it.locale.language == locale.language && "notInstalled" !in it.features.orEmpty() }
+                .sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }
+                    .thenBy { it.isNetworkConnectionRequired }
+                    .thenBy { it.latency })
+                .firstOrNull()
+        }.getOrNull()
+        if (best != null) runCatching { t.voice = best }
+    }
+
     /** Speaks [text] at a comfortable, configurable rate. */
     fun speak(text: String, locale: Locale, rate: Float, onDone: () -> Unit) {
         withTts(onUnavailable = { _state.value = VoiceState.IDLE; onDone() }) { t ->
-            t.language = locale
+            applyBestVoice(t, locale)
             t.setSpeechRate(rate)
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) { _state.value = VoiceState.SPEAKING }
@@ -111,7 +128,7 @@ class VoiceEngine(private val context: Context) {
     /** Renders speech to a WAV file instead of the speaker (used to drive the video avatar's lips). */
     fun synthesizeToFile(text: String, locale: Locale, rate: Float, out: File, onDone: (Boolean) -> Unit) {
         withTts(onUnavailable = { onDone(false) }) { t ->
-            t.language = locale
+            applyBestVoice(t, locale)
             t.setSpeechRate(rate)
             val id = UUID.randomUUID().toString()
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

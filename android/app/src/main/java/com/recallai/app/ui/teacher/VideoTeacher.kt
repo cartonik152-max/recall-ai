@@ -106,6 +106,8 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     var trialLeft by remember { mutableIntStateOf(0) }
     /** Short technical reason shown under the error, so problems can be reported and fixed. */
     var failDetail by remember { mutableStateOf<String?>(null) }
+    /** Set when the call connected but no video frames arrived (helps tell rendering from network problems). */
+    var videoNote by remember { mutableStateOf<String?>(null) }
 
     fun js(code: String) { webView?.evaluateJavascript(code, null) }
 
@@ -132,6 +134,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     fun onEvent(type: String, detail: String = "") {
         if (ended) return
         if (type == "error" && detail.isNotBlank()) failDetail = "Simli: " + detail.take(200)
+        if (type == "videoinfo") { videoNote = if (detail == "none") "brak obrazu z Simli (połączono, ale bez wideo)" else null; return }
         when (type) {
             "ready" -> connect()
             "connected" -> call = CallState.CONNECTED
@@ -209,7 +212,9 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.domStorageEnabled = false
-                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        // Solid background + hardware layer: video in a transparent WebView stays invisible on many phones.
+                        setBackgroundColor(android.graphics.Color.rgb(0xF8, 0xFA, 0xF7))
+                        setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
                         addJavascriptInterface(VideoBridge { t, d -> onEvent(t, d) }, "Android")
                         webViewClient = object : WebViewClient() {
                             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
@@ -230,6 +235,10 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                     Text(stringResource(if (call == CallState.RECONNECTING) R.string.video_reconnecting else R.string.video_connecting), style = MaterialTheme.typography.titleMedium)
                 }
             }
+        }
+        videoNote?.takeIf { call == CallState.CONNECTED }?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.video_failed_detail, it), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
         }
         Spacer(Modifier.height(12.dp))
         if (call == CallState.FAILED) {
