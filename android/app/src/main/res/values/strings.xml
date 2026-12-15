@@ -356,4 +356,7 @@
     <string name="video_trial_cta">See Ultra</string>
     <string name="video_back_to_chat">Back to chat</string>
     <string name="video_trial_busy">Today\'s free video lessons are all taken. Please try again tomorrow.</string>
+    <string name="settings_app_id">App ID: %1$s</string>
+    <string name="settings_app_id_copied">Copied ✓ %1$s</string>
+    <string name="settings_app_id_copy">Copy app ID</string>
 </resources>

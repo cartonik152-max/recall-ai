@@ -337,4 +337,7 @@
     <string name="video_trial_cta">Zobacz Ultra</string>
     <string name="video_back_to_chat">Wróć do czatu</string>
     <string name="video_trial_busy">Dzisiejsze darmowe lekcje wideo już się rozeszły. Spróbuj jutro.</string>
+    <string name="settings_app_id">ID aplikacji: %1$s</string>
+    <string name="settings_app_id_copied">Skopiowano ✓ %1$s</string>
+    <string name="settings_app_id_copy">Kopiuj ID aplikacji</string>
 </resources>

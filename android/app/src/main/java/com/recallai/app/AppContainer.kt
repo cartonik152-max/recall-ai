@@ -11,6 +11,7 @@ import com.recallai.core.billing.Plan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -32,9 +33,18 @@ class AppContainer(val app: Application) {
      * Plan shown in the UI. Debug builds can simulate a plan for screen testing; the server still
      * treats such requests as Free because it verifies purchases itself.
      */
-    val plan: StateFlow<Plan> = combine(billing.plan, settings.settings) { p, s ->
-        if (BuildConfig.DEBUG && s.debugPlan.isNotEmpty()) runCatching { Plan.valueOf(s.debugPlan) }.getOrDefault(p) else p
+    private val serverPlan = MutableStateFlow(Plan.FREE)
+
+    val plan: StateFlow<Plan> = combine(billing.plan, serverPlan, settings.settings) { p, server, s ->
+        val real = if (server.ordinal > p.ordinal) server else p
+        if (BuildConfig.DEBUG && s.debugPlan.isNotEmpty()) runCatching { Plan.valueOf(s.debugPlan) }.getOrDefault(real) else real
     }.stateIn(scope, SharingStarted.Eagerly, Plan.FREE)
+
+    /** Asks the server which plan it grants (e.g. testers listed in TESTER_IDS). Only after AI consent. */
+    fun refreshServerPlan() {
+        if (!api.isConfigured || !settings.settings.value.aiAllowed) return
+        scope.launch { runCatching { api.serverPlan() }.onSuccess { serverPlan.value = it } }
+    }
 
     fun start() {
         scope.launch { repo.load() }

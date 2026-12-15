@@ -1,5 +1,6 @@
 package com.recallai.app.data
 
+import com.recallai.core.billing.Plan
 import com.recallai.core.json.Codecs
 import com.recallai.core.json.Json
 import com.recallai.core.json.JsonValue
@@ -194,6 +195,11 @@ class RecallApi(
             answer = c?.str("answer")?.takeIf { it.isNotBlank() }, correctIndex = c.int("correctIndex", -1),
             correctedExplanation = c?.str("explanation")?.takeIf { it.isNotBlank() },
         )
+    }
+
+    /** The plan the server grants this install (verified purchase, or a tester listed on the server). */
+    suspend fun serverPlan(): Plan = call("/v1/account", null, readTimeoutMs = 15_000).str("plan").let { p ->
+        Plan.entries.firstOrNull { it.name == p } ?: Plan.FREE
     }
 
     suspend fun videoSession(subject: String, lowQuality: Boolean): VideoSession {

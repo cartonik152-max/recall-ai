@@ -25,6 +25,9 @@ export interface Env {
   PLAY_PACKAGE_NAME?: string;
   PLAY_SERVICE_ACCOUNT_JSON?: string;
 
+  /** Secret. Comma-separated app identifiers (shown in the app's Settings) that get Ultra for free, for testing. */
+  TESTER_IDS?: string;
+
   /** "production" disables developer overrides. */
   ENVIRONMENT?: string;
   /** Development only: treat every request as this plan. Ignored in production. */
@@ -56,6 +59,7 @@ export interface Config {
   playServiceAccount: string | null;
   production: boolean;
   devPlanOverride: string | null;
+  testerIds: Set<string>;
 }
 
 function trialCap(raw: string | undefined) {
@@ -103,5 +107,6 @@ export function loadConfig(env: Env): Config {
     playServiceAccount: env.PLAY_SERVICE_ACCOUNT_JSON || null,
     production,
     devPlanOverride: production ? null : env.DEV_PLAN_OVERRIDE || null,
+    testerIds: new Set((env.TESTER_IDS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
   };
 }

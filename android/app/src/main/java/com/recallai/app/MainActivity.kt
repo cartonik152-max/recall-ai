@@ -40,5 +40,6 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Picks up purchases made or cancelled outside the app.
         (application as RecallApplication).container.billing.refreshPurchases()
+        (application as RecallApplication).container.refreshServerPlan()
     }
 }

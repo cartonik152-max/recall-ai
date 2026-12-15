@@ -56,7 +56,8 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
     await limiter.hit(`id:${installId}`, 30, 60);
 
     const entitlements = new EntitlementService(cfg, store, fetchImpl, now);
-    const plan = await entitlements.planFor(req.headers.get("x-purchase-token"));
+    // Testers listed in the TESTER_IDS secret get Ultra without paying; the daily AI budget still applies.
+    const plan = cfg.testerIds.has(installId.toLowerCase()) ? "ULTRA" : await entitlements.planFor(req.headers.get("x-purchase-token"));
     const budget = new Budget(cfg, store, now);
     const ctx: Ctx = {
       cfg, store, fetchImpl, plan,

@@ -29,6 +29,7 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
 | `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
 | `SIMLI_FACES` | yes | `stem:<Anna faceId>,humanities:<Sarah faceId>,default:<Anna faceId>` |
+| `TESTER_IDS` | no (secret) | Comma-separated app IDs (Settings → bottom, tap to copy) that get Ultra free for testing. The daily AI budget still applies. |
 | `VIDEO_TRIAL_DAILY_CAP` | no | `0` = free 5-minute video lesson **off** (default; Simli minutes cost money). Set e.g. `20` to turn it on, and build the app with `-Precall.videoTrial=true`. Each install gets one; max 3 per network per 30 days. |
 | `PLAY_PACKAGE_NAME` | no | `app.recallai.study` (the applicationId; the Kotlin namespace stays com.recallai.app) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | yes | Service account with Play Console "View financial data" access |

@@ -6,7 +6,7 @@ import { evaluate, evaluateOrNull } from "../src/math.ts";
 import { groundingCheck, mathCheck, quoteInMaterial, structuralCheck } from "../src/verify.ts";
 import { crisisScreen } from "../src/safety.ts";
 import { loadConfig } from "../src/env.ts";
-import { baseEnv, fakeUpstream, mcq, numeric, okStatements, req, verifierMarking } from "./helpers.ts";
+import { INSTALL, baseEnv, fakeUpstream, mcq, numeric, okStatements, req, verifierMarking } from "./helpers.ts";
 import type { GeneratedQuestion } from "../src/schemas.ts";
 
 const asQ = (x: unknown) => x as GeneratedQuestion;
@@ -319,4 +319,12 @@ test("KV over its free daily write limit: the app keeps working and counting", a
   const store = new KvStore(kv);
   await store.put("q:x", "3", 60);
   assert.equal(await store.get("q:x"), "3");
+});
+
+test("testers listed in TESTER_IDS get Ultra; everyone else stays Free", async () => {
+  const env = { ...baseEnv, ENVIRONMENT: "production", TESTER_IDS: ` ${INSTALL.toUpperCase()} , other ` };
+  const me = (await (await handle(req("/v1/account"), env, { store: new MemoryStore() })).json()) as { plan: string };
+  assert.equal(me.plan, "ULTRA");
+  const someone = await handle(req("/v1/account", undefined, { "x-install-id": "00000000-0000-4000-8000-000000000999" }), env, { store: new MemoryStore() });
+  assert.equal(((await someone.json()) as { plan: string }).plan, "FREE");
 });

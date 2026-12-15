@@ -154,6 +154,7 @@ fun SettingsScreen(nav: NavController) {
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+                    AppIdRow(c.settings.installId)
                     Spacer(Modifier.height(24.dp))
                 }
             }
@@ -323,4 +324,23 @@ fun LegalScreen(onBack: () -> Unit, doc: String) {
             }
         }
     }
+}
+
+/** The random app identifier, tap to copy (support and tester access). Not linked to the student's identity. */
+@Composable
+private fun AppIdRow(id: String) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    Text(
+        stringResource(if (copied) R.string.settings_app_id_copied else R.string.settings_app_id, id),
+        style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.settings_app_id_copy)) {
+                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Recall app ID", id))
+                copied = true
+            }
+            .padding(vertical = 6.dp),
+    )
 }
