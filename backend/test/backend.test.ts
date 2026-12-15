@@ -298,3 +298,10 @@ test("video: free lessons are capped per network and per day", async () => {
   assert.equal(r.status, 429);
   assert.equal(((await r.json()) as { error: { code: string } }).error.code, "quota_exceeded");
 });
+
+test("video: no free lessons without durable storage (KV), so they can't be reused after restarts", async () => {
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, SIMLI_API_KEY: "sk_simli", SIMLI_FACES: "default:face1" };
+  const r = await handle(req("/v1/video/session", { subject: "x" }), env, { fetchImpl: up.fetchImpl });
+  assert.equal(r.status, 403);
+});

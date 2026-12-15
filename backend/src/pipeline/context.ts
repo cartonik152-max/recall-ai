@@ -16,6 +16,8 @@ export interface Ctx {
   /** Client IP (abuse guards only; never stored beyond short-lived counters). */
   ip: string;
   now: () => number;
+  /** True when counters survive restarts (Cloudflare KV). Free trials need it, or they could be reused. */
+  durableStore: boolean;
   plan: Plan;
   fetchImpl: FetchLike;
 }

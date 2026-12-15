@@ -65,6 +65,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
       caller: installId,
       ip,
       now,
+      durableStore: Boolean(deps.store || env.RECALL_KV),
     };
 
     if (req.method === "GET" && url.pathname === "/v1/account") {
