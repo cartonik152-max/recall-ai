@@ -25,6 +25,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -162,6 +163,22 @@ fun RecallRoot() {
             LegalScreen(onBack = { legalDoc = null }, doc = doc)
         } else com.recallai.app.ui.auth.SignInScreen(openLegal = { legalDoc = it })
         return
+    }
+
+    // Shortcut from a home-screen widget: open that tool on top of Home.
+    val pending by container.pendingOpen.collectAsStateWithLifecycle()
+    val graphReady = entry != null
+    LaunchedEffect(pending, graphReady) {
+        if (!graphReady) return@LaunchedEffect
+        val route = when (pending) {
+            "quiz" -> Routes.quizNew()
+            "cards" -> Routes.cardsNew()
+            "panic" -> Routes.panic()
+            "teacher" -> Routes.teacher()
+            else -> null
+        } ?: return@LaunchedEffect
+        container.pendingOpen.value = null
+        nav.navigate(route) { launchSingleTop = true }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(RecallColors.Background)) {

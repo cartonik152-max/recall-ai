@@ -425,4 +425,15 @@
     <string name="progress_streak_hint">Days in a row with at least one study session.</string>
     <string name="progress_week_minutes">%1$d min this week</string>
     <string name="progress_total_time">Total: %1$s</string>
+    <!-- Home-screen widgets -->
+    <string name="widget_streak_name">Study streak</string>
+    <string name="widget_streak_desc">Your streak and the last 7 days</string>
+    <string name="widget_streak_on">Streak safe for today</string>
+    <string name="widget_streak_risk">Study today to keep it going</string>
+    <string name="widget_streak_zero">Start a streak today</string>
+    <string name="widget_quick_title">What are we studying?</string>
+    <string name="widget_quick_desc">Start a quiz, flashcards or Panic Mode in one tap</string>
+    <string name="widget_quiz">Quiz</string>
+    <string name="widget_cards">Cards</string>
+    <string name="widget_panic">Panic</string>
 </resources>

@@ -30,4 +30,10 @@
         <item quantity="many">dni</item>
         <item quantity="other">dnia</item>
     </plurals>
+    <plurals name="widget_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
 </resources>

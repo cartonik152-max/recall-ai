@@ -1,6 +1,8 @@
 package com.recallai.app
 
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.unit.dp
+import androidx.glance.appwidget.compose
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -114,6 +116,43 @@ class ScreenshotTour {
         Thread.sleep(1500)
         shot("53_quiz_results")
         container.settings.setDebugPlan("")
+    }
+
+    /** Renders the real home-screen widgets (same RemoteViews the launcher gets) onto a plain wallpaper. */
+    @OptIn(androidx.glance.ExperimentalGlanceApi::class)
+    @Test
+    fun c_widgets() {
+        seed()
+        val ctx = instr.targetContext
+        val dm = ctx.resources.displayMetrics
+        fun px(dp: Float) = (dp * dm.density).toInt()
+        val items = runBlocking {
+            listOf(
+                Triple(com.recallai.app.widget.StreakWidget(), 150f, 150f),
+                Triple(com.recallai.app.widget.StreakWidget(), 320f, 150f),
+                Triple(com.recallai.app.widget.QuickStartWidget(), 320f, 150f),
+            ).map { (w, wd, ht) -> Triple(w.compose(ctx, size = androidx.compose.ui.unit.DpSize(wd.dp, ht.dp)), wd, ht) }
+        }
+        val pad = px(20f)
+        val width = px(320f) + pad * 2
+        val height = items.sumOf { px(it.third) + pad } + pad
+        val bmp = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(0xFF9FB8B0.toInt())
+        instr.runOnMainSync {
+            var y = pad
+            items.forEach { (rv, wd, ht) ->
+                val host = android.widget.FrameLayout(ctx)
+                val v = rv.apply(ctx, host)
+                val w = px(wd); val h = px(ht)
+                v.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
+                v.layout(0, 0, w, h)
+                canvas.save(); canvas.translate(pad.toFloat(), y.toFloat()); v.draw(canvas); canvas.restore()
+                y += h + pad
+            }
+        }
+        val dir = File(ctx.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+        File(dir, "60_widgets.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun seed() = runBlocking {

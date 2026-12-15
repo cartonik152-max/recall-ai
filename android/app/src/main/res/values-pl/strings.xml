@@ -406,4 +406,15 @@
     <string name="progress_streak_hint">Dni z rzędu z co najmniej jedną sesją nauki.</string>
     <string name="progress_week_minutes">%1$d min w tym tygodniu</string>
     <string name="progress_total_time">Łącznie: %1$s</string>
+    <!-- Widżety na ekranie głównym -->
+    <string name="widget_streak_name">Seria nauki</string>
+    <string name="widget_streak_desc">Twoja seria i ostatnie 7 dni</string>
+    <string name="widget_streak_on">Seria bezpieczna na dziś</string>
+    <string name="widget_streak_risk">Poucz się dziś, żeby ją utrzymać</string>
+    <string name="widget_streak_zero">Zacznij serię już dziś</string>
+    <string name="widget_quick_title">Czego dziś się uczymy?</string>
+    <string name="widget_quick_desc">Quiz, fiszki albo Tryb Paniki jednym dotknięciem</string>
+    <string name="widget_quiz">Quiz</string>
+    <string name="widget_cards">Fiszki</string>
+    <string name="widget_panic">Panika</string>
 </resources>

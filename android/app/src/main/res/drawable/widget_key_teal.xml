@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chunky key: a darker lip under the face, like the in-app buttons. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><corners android:radius="16dp" /><solid android:color="#265473" /></shape></item>
+    <item android:bottom="4dp"><shape android:shape="rectangle"><corners android:radius="16dp" /><solid android:color="#3A7CA5" /></shape></item>
+</layer-list>

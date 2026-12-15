@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
         val container = (application as RecallApplication).container
         // Polish by default. Must run with an activity alive: AppCompat ignores it in Application.onCreate.
         container.settings.applyLanguage()
+        if (savedInstanceState == null) takeWidgetTarget(intent)
         enableEdgeToEdge()
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
@@ -27,6 +28,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        takeWidgetTarget(intent)
+    }
+
+    /** Only the fixed widget targets are accepted; anything else in the extra is ignored. */
+    private fun takeWidgetTarget(intent: android.content.Intent?) {
+        val target = intent?.getStringExtra(com.recallai.app.widget.RecallWidgets.EXTRA_OPEN) ?: return
+        if (target in com.recallai.app.widget.RecallWidgets.TARGETS) (application as RecallApplication).container.pendingOpen.value = target
+        intent.removeExtra(com.recallai.app.widget.RecallWidgets.EXTRA_OPEN)
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {

@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
@@ -47,9 +49,18 @@ class AppContainer(val app: Application) {
         scope.launch { runCatching { api.serverPlan() }.onSuccess { serverPlan.value = it } }
     }
 
+    /** A screen a home-screen widget asked to open ("quiz", "cards", "panic", "teacher"); consumed by RecallRoot. */
+    val pendingOpen = MutableStateFlow<String?>(null)
+
     fun start() {
         scope.launch { repo.load() }
         billing.start()
+        // Keep home-screen widgets in step with real study activity (new sessions, deletions).
+        scope.launch {
+            repo.data.map { d -> d.loaded to d.events.size }.distinctUntilChanged().collect { (loaded, _) ->
+                if (loaded) com.recallai.app.widget.RecallWidgets.refresh(app)
+            }
+        }
     }
 }
 

@@ -35,8 +35,8 @@ android {
         applicationId = "app.recallai.study"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.3.0"
+        versionCode = 13
+        versionName = "0.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
         buildConfigField("boolean", "AUTH_ENABLED", hasFirebase.toString())
@@ -124,6 +124,7 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.mlkit.text)
     implementation(libs.androidx.webkit)
+    implementation(libs.glance.appwidget)
     implementation(libs.play.ads)
     implementation(libs.ump)
     implementation(platform(libs.firebase.bom))
