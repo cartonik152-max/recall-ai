@@ -52,11 +52,14 @@ class RecallApi(
     private val baseUrl: String,
     private val installId: () -> String,
     private val purchaseToken: () -> String?,
+    /** Firebase ID token of the signed-in account (null when accounts are off or signed out). */
+    private val idToken: suspend () -> String? = { null },
 ) {
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
 
     private suspend fun call(path: String, body: JsonValue?, readTimeoutMs: Int = 90_000): JsonValue = withContext(Dispatchers.IO) {
         if (!isConfigured) throw ApiException(ApiException.Kind.NOT_CONFIGURED)
+        val bearer = idToken()
         val conn = (URL(baseUrl + path).openConnection() as HttpURLConnection).apply {
             requestMethod = if (body == null) "GET" else "POST"
             connectTimeout = 15_000
@@ -65,6 +68,7 @@ class RecallApi(
             setRequestProperty("accept", "application/json")
             setRequestProperty("x-install-id", installId())
             purchaseToken()?.let { setRequestProperty("x-purchase-token", it) }
+            bearer?.let { setRequestProperty("authorization", "Bearer $it") }
             doInput = true
             if (body != null) doOutput = true
         }
@@ -210,6 +214,11 @@ class RecallApi(
     /** The plan the server grants this install (verified purchase, or a tester listed on the server). */
     suspend fun serverPlan(): Plan = call("/v1/account", null, readTimeoutMs = 15_000).str("plan").let { p ->
         Plan.entries.firstOrNull { it.name == p } ?: Plan.FREE
+    }
+
+    /** Deletes everything the server keeps for this account and this app install (usage counters, memory). */
+    suspend fun deleteAccountData() {
+        call("/v1/account/delete", obj { "confirm" to true }, readTimeoutMs = 20_000)
     }
 
     suspend fun videoSession(subject: String, lowQuality: Boolean): VideoSession {

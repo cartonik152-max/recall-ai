@@ -9,6 +9,7 @@ import { ApiError } from "./http.ts";
 export interface Store {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, ttlSeconds: number): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 
 export class MemoryStore implements Store {
@@ -22,6 +23,9 @@ export class MemoryStore implements Store {
       return null;
     }
     return e.v;
+  }
+  async delete(key: string) {
+    this.map.delete(key);
   }
   async put(key: string, value: string, ttlSeconds: number) {
     if (this.map.size > 50_000) this.map.clear(); // crude memory guard for long-lived dev servers
@@ -44,6 +48,16 @@ export class KvStore implements Store {
       return await this.kv.get(key);
     } catch {
       return this.overlay.get(key);
+    }
+  }
+  async delete(key: string) {
+    this.overlayKeys.delete(key);
+    await this.overlay.delete(key);
+    try {
+      if (this.kv.delete) await this.kv.delete(key);
+      else await this.kv.put(key, "", { expirationTtl: 60 });
+    } catch {
+      // KV write limit reached: the counter still expires on its own (at most 32 days).
     }
   }
   async put(key: string, value: string, ttlSeconds: number) {
@@ -86,6 +100,14 @@ export class Quotas {
 
   private key(caller: string, feature: string, period: "day" | "month") {
     return `q:${feature}:${caller}:${period === "day" ? dayKey(this.now()) : monthKey(this.now())}`;
+  }
+
+  /** Removes this caller's current counters (account deletion). */
+  async forget(caller: string, features: string[]) {
+    for (const f of features) {
+      await this.store.delete(this.key(caller, f, "day"));
+      await this.store.delete(this.key(caller, f, "month"));
+    }
   }
 
   async used(caller: string, feature: string, period: "day" | "month" = "day") {

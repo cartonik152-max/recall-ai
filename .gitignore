@@ -4,3 +4,5 @@ node_modules/
 *.keystore
 .env
 .dev.vars
+google-services.json
+android/app/google-services.json

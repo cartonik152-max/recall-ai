@@ -13,8 +13,11 @@ import { generatePanic } from "./pipeline/panic.ts";
 import { gradeAnswer, reportItem, teacherChat } from "./pipeline/tutor.ts";
 import { createVideoSession, videoTrialSecondsLeft } from "./pipeline/video.ts";
 import { synthesize } from "./pipeline/tts.ts";
+import { type FirebaseUser, verifyFirebaseToken } from "./auth.ts";
 
 export const API_VERSION = "1";
+/** Every per-caller usage counter the server keeps (see Quotas). */
+const ACCOUNT_FEATURES = ["quiz", "flashcards", "teacher", "panic", "grade", "report", "video_minutes", "tts_chars"] as const;
 const INSTALL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface Deps {
@@ -56,16 +59,26 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
     await limiter.hit(`ip:${ip}`, 120, 60);
     await limiter.hit(`id:${installId}`, 30, 60);
 
+    // Accounts (Firebase). With a valid sign-in, usage is counted per account instead of per install.
+    let user: FirebaseUser | null = null;
+    const authz = req.headers.get("authorization") ?? "";
+    if (cfg.firebaseProjectId && authz.toLowerCase().startsWith("bearer ")) {
+      user = await verifyFirebaseToken(authz.slice(7).trim(), cfg.firebaseProjectId, fetchImpl, now());
+    }
+    if (cfg.requireSignIn && !user) throw new ApiError(401, "auth_required", "Please sign in to use Recall's AI.");
+    const caller = user ? `u:${user.uid}` : installId;
+
     const entitlements = new EntitlementService(cfg, store, fetchImpl, now);
-    // Testers listed in the TESTER_IDS secret get Ultra without paying; the daily AI budget still applies.
-    const plan = cfg.testerIds.has(installId.toLowerCase()) ? "ULTRA" : await entitlements.planFor(req.headers.get("x-purchase-token"));
+    // Testers listed in the TESTER_IDS secret (app ID, account uid or email) get Ultra without paying; the daily AI budget still applies.
+    const tester = cfg.testerIds.has(installId.toLowerCase()) || (user !== null && (cfg.testerIds.has(user.uid.toLowerCase()) || (user.email !== null && cfg.testerIds.has(user.email))));
+    const plan = tester ? "ULTRA" : await entitlements.planFor(req.headers.get("x-purchase-token"));
     const budget = new Budget(cfg, store, now);
     const ctx: Ctx = {
       cfg, store, fetchImpl, plan,
       llm: new Llm(cfg, budget, fetchImpl),
       quotas: new Quotas(store, now),
       cache: new GenericCache(store),
-      caller: installId,
+      caller,
       ip,
       now,
       durableStore: Boolean(deps.store || env.RECALL_KV),
@@ -73,9 +86,10 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
 
     if (req.method === "GET" && url.pathname === "/v1/account") {
       const q = QUOTAS[plan];
-      const used = async (f: string, p: "day" | "month" = "day") => ctx.quotas.used(installId, f, p);
+      const used = async (f: string, p: "day" | "month" = "day") => ctx.quotas.used(caller, f, p);
       return json({
         plan,
+        signedIn: user !== null,
         services: { ai: cfg.groqKey !== null, video: cfg.simliKey !== null && Object.keys(cfg.simliFaces).length > 0 },
         limits: { quiz: q.quiz, flashcards: q.flashcards, teacher: q.teacher, panic: q.panic, videoMinutesPerMonth: q.videoMinutesPerMonth },
         videoTrialSecondsLeft: q.video ? 0 : await videoTrialSecondsLeft(ctx),
@@ -85,6 +99,17 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
 
     if (req.method !== "POST") throw new ApiError(404, "not_found", "Not found.");
     const body = await readJson(req);
+
+    // Account deletion: forget every counter we keep for this account and this install.
+    if (url.pathname === "/v1/account/delete") {
+      parse(z.object({ confirm: z.literal(true) }), body);
+      const callers = user ? [caller, installId] : [installId];
+      for (const who of callers) {
+        await ctx.quotas.forget(who, [...ACCOUNT_FEATURES]);
+        await store.delete(`trial:video:${who}`);
+      }
+      return json({ deleted: true });
+    }
     switch (url.pathname) {
       case "/v1/quiz": return json(await generateQuiz(ctx, parse(QuizRequest, body)));
       case "/v1/flashcards": return json(await generateFlashcards(ctx, parse(FlashcardRequest, body)));

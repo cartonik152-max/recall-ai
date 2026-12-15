@@ -25,7 +25,8 @@ class AppContainer(val app: Application) {
     val settings = SettingsStore(app)
     val repo = StudyRepository(File(app.filesDir, "study"))
     val billing = BillingManager(app, scope)
-    val api = RecallApi(BuildConfig.API_BASE_URL, { settings.installId }, { billing.activePurchaseToken })
+    val auth = com.recallai.app.auth.AuthManager(app)
+    val api = RecallApi(BuildConfig.API_BASE_URL, { settings.installId }, { billing.activePurchaseToken }, { auth.idToken() })
     val materials = MaterialReader(app)
     val ads = AdsManager(app, settings, scope)
 

@@ -35,6 +35,11 @@ export interface Env {
   /** Secret. Comma-separated app identifiers (shown in the app's Settings) that get Ultra for free, for testing. */
   TESTER_IDS?: string;
 
+  /** Firebase project id (not a secret). When set, the server checks the app's sign-in token and counts usage per account. */
+  FIREBASE_PROJECT_ID?: string;
+  /** "true" = refuse requests without a valid sign-in (turn on once every app version in use has sign-in). */
+  REQUIRE_SIGN_IN?: string;
+
   /** "production" disables developer overrides. */
   ENVIRONMENT?: string;
   /** Development only: treat every request as this plan. Ignored in production. */
@@ -47,6 +52,7 @@ export interface Env {
 export interface KVNamespaceLike {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete?(key: string): Promise<void>;
 }
 
 export interface Config {
@@ -70,6 +76,8 @@ export interface Config {
   production: boolean;
   devPlanOverride: string | null;
   testerIds: Set<string>;
+  firebaseProjectId: string | null;
+  requireSignIn: boolean;
 }
 
 function trialCap(raw: string | undefined) {
@@ -121,5 +129,7 @@ export function loadConfig(env: Env): Config {
     production,
     devPlanOverride: production ? null : env.DEV_PLAN_OVERRIDE || null,
     testerIds: new Set((env.TESTER_IDS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
+    firebaseProjectId: (env.FIREBASE_PROJECT_ID ?? "").trim() || null,
+    requireSignIn: (env.REQUIRE_SIGN_IN ?? "").trim().toLowerCase() === "true",
   };
 }

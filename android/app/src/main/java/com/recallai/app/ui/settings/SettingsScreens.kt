@@ -83,6 +83,9 @@ fun SettingsScreen(nav: NavController) {
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val plan by c.plan.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDeleteAccount by remember { mutableStateOf(false) }
+    var accountError by remember { mutableStateOf<Int?>(null) }
+    val user by c.auth.user.collectAsStateWithLifecycle()
     var deleted by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -111,6 +114,16 @@ fun SettingsScreen(nav: NavController) {
                         LinkRow(stringResource(R.string.settings_manage), RecallIcons.Settings) {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?package=${context.packageName}")))
                         }
+                    }
+
+                    val u = user
+                    if (c.auth.enabled && u != null) {
+                        SectionLabel(stringResource(R.string.settings_account), Modifier.padding(top = 18.dp))
+                        Text(stringResource(R.string.settings_signed_in_as, u.email ?: u.name ?: ""), style = MaterialTheme.typography.bodyMedium, color = RecallColors.TextSecondary)
+                        Spacer(Modifier.height(4.dp))
+                        LinkRow(stringResource(R.string.settings_sign_out), RecallIcons.Back) { scope.launch { c.auth.signOut() } }
+                        LinkRow(stringResource(R.string.settings_delete_account), RecallIcons.Trash, danger = true) { confirmDeleteAccount = true }
+                        accountError?.let { Spacer(Modifier.height(8.dp)); MessageCard(stringResource(it), tone = Tone.WARN) }
                     }
 
                     SectionLabel(stringResource(R.string.settings_study), Modifier.padding(top = 18.dp))
@@ -170,6 +183,31 @@ fun SettingsScreen(nav: NavController) {
             }) { Text(stringResource(R.string.action_delete), color = RecallColors.CoralText) }
         },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.action_cancel), color = RecallColors.TextSecondary) } },
+    )
+
+    // Account deletion (Google Play requires it in-app for apps with accounts): server data, then the account, then this phone.
+    if (confirmDeleteAccount) AlertDialog(
+        onDismissRequest = { confirmDeleteAccount = false }, containerColor = RecallColors.Card,
+        title = { Text(stringResource(R.string.settings_delete_account)) },
+        text = { Text(stringResource(R.string.settings_delete_account_body)) },
+        confirmButton = {
+            TextButton({
+                confirmDeleteAccount = false
+                accountError = null
+                scope.launch {
+                    try {
+                        if (c.api.isConfigured) c.api.deleteAccountData()
+                        c.auth.deleteAccount()
+                        c.repo.deleteAll(); c.settings.resetAfterDataDeletion()
+                    } catch (e: com.recallai.app.auth.AuthException) {
+                        accountError = if (e.kind == com.recallai.app.auth.AuthException.Kind.RECENT_LOGIN) R.string.auth_err_recent else R.string.auth_err_generic
+                    } catch (e: Exception) {
+                        accountError = R.string.auth_err_generic
+                    }
+                }
+            }) { Text(stringResource(R.string.action_delete), color = RecallColors.CoralText) }
+        },
+        dismissButton = { TextButton({ confirmDeleteAccount = false }) { Text(stringResource(R.string.action_cancel), color = RecallColors.TextSecondary) } },
     )
 }
 

@@ -1,6 +1,9 @@
 /** Error codes the app maps to friendly, translated messages. Never leak internals to users. */
 export type ErrorCode =
   | "bad_request"
+  | "auth_invalid"
+  | "auth_required"
+  | "auth_unavailable"
   | "not_found"
   | "rate_limited"
   | "quota_exceeded"

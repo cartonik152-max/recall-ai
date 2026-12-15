@@ -182,7 +182,7 @@ fun PaywallScreen(nav: NavController) {
                         // details
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(RecallColors.Secondary).border(1.dp, RecallColors.Border, RoundedCornerShape(26.dp)).padding(18.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                                PriceBlock(plan, offer, monthly, useYearly, availability, Modifier.weight(1f), reduced)
+                                PriceBlock(plan, offer, availability, Modifier.weight(1f), reduced)
                                 if (annual != null) {
                                     YearlySwitch(yearly, savePercent, metal.glow) { yearly = it; haptics(false) }
                                 } else if (plan == Plan.ULTRA && monthly != null) {
@@ -295,15 +295,18 @@ private fun PlanTabs(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
+private data class PriceState(val plan: Plan, val offer: PlanOffer?, val loading: Boolean)
+
 @Composable
-private fun PriceBlock(plan: Plan, offer: PlanOffer?, monthly: PlanOffer?, yearly: Boolean, availability: BillingAvailability, modifier: Modifier, reduced: Boolean) {
-    val key = Triple(plan, offer?.formattedPrice, yearly)
-    AnimatedContent(key, modifier, transitionSpec = { riseIn(reduced) togetherWith fadeOut(tween(90)) }, label = "price") { _ ->
+private fun PriceBlock(plan: Plan, offer: PlanOffer?, availability: BillingAvailability, modifier: Modifier, reduced: Boolean) {
+    val state = PriceState(plan, offer, plan != Plan.FREE && offer == null && availability != BillingAvailability.UNAVAILABLE)
+    AnimatedContent(state, modifier, transitionSpec = { riseIn(reduced) togetherWith fadeOut(tween(90)) }, label = "price") { st ->
         Column {
             Row(verticalAlignment = Alignment.Bottom) {
+                val o = st.offer
                 val (price, period) = when {
-                    plan == Plan.FREE -> stringResource(R.string.paywall_price_free) to stringResource(R.string.paywall_per_month)
-                    offer != null -> offer.formattedPrice to stringResource(if (offer.billingPeriod == "P1Y") R.string.paywall_per_year else R.string.paywall_per_month)
+                    st.plan == Plan.FREE -> stringResource(R.string.paywall_price_free) to stringResource(R.string.paywall_per_month)
+                    o != null -> o.formattedPrice to stringResource(if (o.billingPeriod == "P1Y") R.string.paywall_per_year else R.string.paywall_per_month)
                     else -> "—" to ""
                 }
                 Text(price, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp, color = RecallColors.Text)
@@ -312,16 +315,15 @@ private fun PriceBlock(plan: Plan, offer: PlanOffer?, monthly: PlanOffer?, yearl
                     Text(period, style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary, modifier = Modifier.padding(bottom = 5.dp))
                 }
             }
-            when {
-                plan != Plan.FREE && offer == null && availability != BillingAvailability.UNAVAILABLE ->
-                    Text(stringResource(R.string.paywall_loading), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
-                offer != null && offer.billingPeriod == "P1Y" && offer.priceMicros > 0 && offer.currencyCode.isNotEmpty() -> {
-                    // The same Google Play price split over 12 months, for comparison only. Billed once a year.
-                    val perMonth = runCatching {
-                        NumberFormat.getCurrencyInstance().apply { currency = Currency.getInstance(offer.currencyCode) }.format(offer.priceMicros / 12.0 / 1_000_000.0)
-                    }.getOrNull()
-                    if (perMonth != null) Text(stringResource(R.string.paywall_yearly_equiv, perMonth), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
-                }
+            val o = st.offer
+            if (st.loading) {
+                Text(stringResource(R.string.paywall_loading), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
+            } else if (o != null && o.billingPeriod == "P1Y" && o.priceMicros > 0 && o.currencyCode.isNotEmpty()) {
+                // The same Google Play price split over 12 months, for comparison only. Billed once a year.
+                val perMonth = runCatching {
+                    NumberFormat.getCurrencyInstance().apply { currency = Currency.getInstance(o.currencyCode) }.format(o.priceMicros / 12.0 / 1_000_000.0)
+                }.getOrNull()
+                if (perMonth != null) Text(stringResource(R.string.paywall_yearly_equiv, perMonth), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)
             }
         }
     }

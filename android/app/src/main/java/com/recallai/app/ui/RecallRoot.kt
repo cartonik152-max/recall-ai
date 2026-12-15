@@ -148,6 +148,19 @@ fun RecallRoot() {
         return
     }
 
+    // Accounts are required once the app is built with Firebase (google-services.json). Shown after onboarding,
+    // so the age step and parental consent come first.
+    val user by container.auth.user.collectAsStateWithLifecycle()
+    if (container.auth.enabled && user == null) {
+        var legalDoc by rememberSaveable { mutableStateOf<String?>(null) }
+        val doc = legalDoc
+        if (doc != null) {
+            BackHandler { legalDoc = null }
+            LegalScreen(onBack = { legalDoc = null }, doc = doc)
+        } else com.recallai.app.ui.auth.SignInScreen(openLegal = { legalDoc = it })
+        return
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize().background(RecallColors.Background)) {
         val wide = maxWidth >= 840.dp
         if (wide) {

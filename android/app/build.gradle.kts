@@ -18,6 +18,11 @@ val apiBaseUrl: String = localProps.getProperty("recall.apiBaseUrl")
     ?: System.getenv("RECALL_API_BASE_URL")
     ?: ""
 
+// Sign-in (Firebase Auth) is on only when app/google-services.json exists (your Firebase project; kept out of git).
+// Without it the app runs as before, with no accounts.
+val hasFirebase = file("google-services.json").exists()
+if (hasFirebase) apply(plugin = "com.google.gms.google-services")
+
 // Release signing comes from environment variables only (CI secrets or your shell). Never commit keys.
 val signingStore: String? = System.getenv("RECALL_KEYSTORE_PATH")
 val hasReleaseSigning = signingStore != null && file(signingStore).exists()
@@ -30,10 +35,11 @@ android {
         applicationId = "app.recallai.study"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.2.8"
+        versionCode = 12
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.trimEnd('/')}\"")
+        buildConfigField("boolean", "AUTH_ENABLED", hasFirebase.toString())
         buildConfigField("String", "TERMS_VERSION", "\"2026-12-14\"")
         // Free 5-minute video lesson. Off: Simli minutes cost money. Turn on together with VIDEO_TRIAL_DAILY_CAP on the server.
         buildConfigField("boolean", "VIDEO_TRIAL", (providers.gradleProperty("recall.videoTrial").orNull == "true").toString())
@@ -120,6 +126,12 @@ dependencies {
     implementation(libs.androidx.webkit)
     implementation(libs.play.ads)
     implementation(libs.ump)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play)
+    implementation(libs.googleid)
+    implementation(libs.coroutines.play.services)
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

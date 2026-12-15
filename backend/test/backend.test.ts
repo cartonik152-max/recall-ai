@@ -363,3 +363,86 @@ test("tts: monthly per-user cap and daily global budget protect costs", async ()
   assert.equal(over.status, 503);
   assert.equal(((await over.json()) as { error: { code: string } }).error.code, "budget_exhausted");
 });
+
+/* ------------------------------------------------------------------ accounts (Firebase ID tokens) */
+
+async function firebaseSigner(projectId: string) {
+  const pair = (await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"],
+  )) as CryptoKeyPair;
+  const jwk = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "k1", alg: "RS256", use: "sig" };
+  const b64 = (b: Uint8Array | string) => Buffer.from(b).toString("base64url");
+  const sign = async (claims: Record<string, unknown>, kid = "k1") => {
+    const head = b64(JSON.stringify({ alg: "RS256", kid, typ: "JWT" }));
+    const body = b64(JSON.stringify(claims));
+    const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${head}.${body}`)));
+    return `${head}.${body}.${b64(sig)}`;
+  };
+  const now = Math.floor(Date.now() / 1000);
+  const claims = (over: Record<string, unknown> = {}) => ({
+    iss: `https://securetoken.google.com/${projectId}`, aud: projectId, sub: "uid_abc", email: "Artem@Example.com",
+    iat: now - 10, exp: now + 3600, auth_time: now - 10, ...over,
+  });
+  const fetchImpl = async (url: string) => {
+    if (url.includes("securetoken@system.gserviceaccount.com")) {
+      return new Response(JSON.stringify({ keys: [jwk] }), { headers: { "cache-control": "public, max-age=3600" } });
+    }
+    return new Response("not found", { status: 404 });
+  };
+  return { sign, claims, fetchImpl };
+}
+
+test("accounts: valid Firebase tokens count usage per account; bad ones are refused", async () => {
+  const { resetAuthKeyCache } = await import("../src/auth.ts");
+  resetAuthKeyCache();
+  const fb = await firebaseSigner("recall-test");
+  const env = { ...baseEnv, FIREBASE_PROJECT_ID: "recall-test" };
+  const store = new MemoryStore();
+  const call = async (token?: string) => handle(req("/v1/account", undefined, token ? { authorization: `Bearer ${token}` } : {}), env, { store, fetchImpl: fb.fetchImpl });
+
+  const ok = await call(await fb.sign(fb.claims()));
+  assert.equal(ok.status, 200);
+  assert.equal(((await ok.json()) as { signedIn: boolean }).signedIn, true);
+
+  // no token is fine while REQUIRE_SIGN_IN is off
+  assert.equal(((await (await call()).json()) as { signedIn: boolean }).signedIn, false);
+
+  for (const bad of [
+    await fb.sign(fb.claims({ aud: "someone-else" })),
+    await fb.sign(fb.claims({ iss: "https://securetoken.google.com/someone-else" })),
+    await fb.sign(fb.claims({ exp: Math.floor(Date.now() / 1000) - 3600 })),
+    await fb.sign(fb.claims({ sub: "" })),
+    await fb.sign(fb.claims(), "unknown-kid"),
+    (await fb.sign(fb.claims())).replace(/\.[^.]+$/, ".AAAA"),
+    "not-a-jwt",
+  ]) {
+    const r = await call(bad);
+    assert.equal(r.status, 401, `token should be refused: ${bad.slice(0, 20)}`);
+    assert.equal(((await r.json()) as { error: { code: string } }).error.code, "auth_invalid");
+  }
+
+  const strict = await handle(req("/v1/account"), { ...env, REQUIRE_SIGN_IN: "true" }, { store, fetchImpl: fb.fetchImpl });
+  assert.equal(strict.status, 401);
+});
+
+test("accounts: testers can be listed by email; account deletion forgets the counters", async () => {
+  const { resetAuthKeyCache } = await import("../src/auth.ts");
+  resetAuthKeyCache();
+  const fb = await firebaseSigner("recall-test");
+  const env = { ...baseEnv, ENVIRONMENT: "production", FIREBASE_PROJECT_ID: "recall-test", TESTER_IDS: "artem@example.com" };
+  const store = new MemoryStore();
+  const token = await fb.sign(fb.claims());
+  const auth = { authorization: `Bearer ${token}` };
+  const me = (await (await handle(req("/v1/account", undefined, auth), env, { store, fetchImpl: fb.fetchImpl })).json()) as { plan: string };
+  assert.equal(me.plan, "ULTRA");
+
+  const day = new Date().toISOString().slice(0, 10);
+  await store.put(`q:quiz:u:uid_abc:${day}`, "4", 3600);
+  await store.put(`q:quiz:${INSTALL}:${day}`, "2", 3600);
+  const refused = await handle(req("/v1/account/delete", {}, auth), env, { store, fetchImpl: fb.fetchImpl });
+  assert.equal(refused.status, 400);
+  const del = await handle(req("/v1/account/delete", { confirm: true }, auth), env, { store, fetchImpl: fb.fetchImpl });
+  assert.equal(del.status, 200);
+  assert.equal(await store.get(`q:quiz:u:uid_abc:${day}`), null);
+  assert.equal(await store.get(`q:quiz:${INSTALL}:${day}`), null);
+});
