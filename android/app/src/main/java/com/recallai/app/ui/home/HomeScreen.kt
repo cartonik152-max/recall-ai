@@ -226,9 +226,9 @@ private fun PlanPill(plan: Plan, onClick: () -> Unit) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(RecallIcons.Star, null, tint = if (free) RecallColors.Yellow else RecallColors.GreenText, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(if (free) R.string.home_upgrade else when (plan) { Plan.PRO -> R.string.plan_pro; else -> R.string.plan_ultra }).uppercase(),
-                style = com.recallai.app.ui.components.buttonLabelStyle(), color = if (free) Color.White else RecallColors.GreenText,
+            com.recallai.app.ui.components.ButtonLabel(
+                stringResource(if (free) R.string.home_upgrade else when (plan) { Plan.PRO -> R.string.plan_pro; else -> R.string.plan_ultra }),
+                if (free) Color.White else RecallColors.GreenText,
             )
         }
     }

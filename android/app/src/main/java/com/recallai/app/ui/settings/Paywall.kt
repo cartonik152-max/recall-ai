@@ -366,7 +366,7 @@ private fun Cta(plan: Plan, current: Plan, offer: PlanOffer?, availability: Bill
         depth = 4.dp, enabled = enabled, onClick = onClick,
     ) {
         AnimatedContent(label, label = "cta") { l ->
-            Text(l.uppercase(), style = com.recallai.app.ui.components.buttonLabelStyle(), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
+            com.recallai.app.ui.components.ButtonLabel(l, Color.White, Modifier.padding(horizontal = 18.dp, vertical = 16.dp))
         }
     }
 }

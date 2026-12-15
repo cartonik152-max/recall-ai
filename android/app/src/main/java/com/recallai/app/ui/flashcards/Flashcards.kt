@@ -332,7 +332,7 @@ private fun AnswerKey(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
         Row(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(label.uppercase(), style = com.recallai.app.ui.components.buttonLabelStyle(), color = fg, maxLines = 1)
+            com.recallai.app.ui.components.ButtonLabel(label, fg, maxLines = 1)
         }
     }
 }

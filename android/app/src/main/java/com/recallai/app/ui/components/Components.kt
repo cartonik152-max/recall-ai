@@ -82,6 +82,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -113,6 +115,18 @@ object RecallShapes {
 /** Button label: bold, uppercase, slightly spaced. */
 @Composable
 fun buttonLabelStyle() = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
+
+/**
+ * Uppercase button text that screen readers (and tests) still see in normal case, so TalkBack says
+ * "Dalej" rather than spelling out "DALEJ".
+ */
+@Composable
+fun ButtonLabel(text: String, color: Color, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle = buttonLabelStyle(), maxLines: Int = Int.MAX_VALUE) {
+    Text(
+        text.uppercase(), style = style, color = color, textAlign = TextAlign.Center, maxLines = maxLines,
+        modifier = modifier.clearAndSetSemantics { this.text = androidx.compose.ui.text.AnnotatedString(text) },
+    )
+}
 
 /* ------------------------------------------------------------------ feedback */
 
@@ -273,7 +287,7 @@ fun PrimaryButton(
                 CircularProgressIndicator(Modifier.size(20.dp), color = fg, strokeWidth = 2.5.dp)
             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 if (icon != null) { Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
-                Text(text.uppercase(), style = buttonLabelStyle(), color = fg, textAlign = TextAlign.Center)
+                ButtonLabel(text, fg)
             }
         }
     }
@@ -290,7 +304,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
     ) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) { Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
-            Text(text.uppercase(), style = buttonLabelStyle(), color = fg, textAlign = TextAlign.Center)
+            ButtonLabel(text, fg)
         }
     }
 }
