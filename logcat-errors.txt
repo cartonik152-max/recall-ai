@@ -1,0 +1,5 @@
+--------- beginning of main
+12-15 17:31:59.317   842   916 E OpenGLRenderer: Unable to match the desired swap behavior.
+--------- beginning of system
+12-15 17:32:02.162   523  1764 E ActivityManager: Unable to freeze binder for 2866: -11
+12-15 17:32:02.440   399   399 E BpTransactionCompletedListener: Failed to transact (-32)
