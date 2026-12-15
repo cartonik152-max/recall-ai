@@ -62,8 +62,6 @@ import com.recallai.app.voice.VoiceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.ui.layout.onSizeChanged
 import com.recallai.app.ui.components.SecondaryButton
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableLongStateOf
@@ -110,10 +108,6 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     var failDetail by remember { mutableStateOf<String?>(null) }
     /** Set when the call connected but no video frames arrived (helps tell rendering from network problems). */
     var videoNote by remember { mutableStateOf<String?>(null) }
-    // Temporary on-screen diagnostics while the video teacher is being tested (remove before release).
-    var wvSize by remember { mutableStateOf("?") }
-    var pageDiag by remember { mutableStateOf("") }
-    val eventLog = remember { mutableStateListOf<String>() }
 
     fun js(code: String) { webView?.evaluateJavascript(code, null) }
 
@@ -138,8 +132,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
     }
 
     fun onEvent(type: String, detail: String = "") {
-        if (type == "diag") { pageDiag = detail.take(160); return }
-        eventLog.add(type); if (eventLog.size > 6) eventLog.removeAt(0)
+        if (type == "diag") return
         if (ended) return
         if (type == "error" && detail.isNotBlank()) failDetail = "Simli: " + detail.take(200)
         if (type == "videoinfo") { videoNote = if (detail == "none") "brak obrazu z Simli (połączono, ale bez wideo)" else null; return }
@@ -228,7 +221,7 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
         // Square video box that fits the space left (tablets in landscape keep the controls on screen).
         Box(Modifier.weight(1f, fill = false).widthIn(max = 520.dp).aspectRatio(1f, matchHeightConstraintsFirst = true).background(RecallColors.Background)) {
             AndroidView(
-                modifier = Modifier.fillMaxSize().onSizeChanged { wvSize = "${it.width}x${it.height}" },
+                modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(ctx)).build()
                     WebView(ctx).apply {
@@ -261,10 +254,6 @@ fun VideoTeacherPanel(vm: TeacherViewModel, persona: Persona, personaName: Strin
                 }
             }
         }
-        Text(
-            "diag · wv $wvSize · $call · ${eventLog.joinToString(",")} · $pageDiag",
-            style = MaterialTheme.typography.labelSmall, color = RecallColors.TextSecondary, maxLines = 3,
-        )
         videoNote?.takeIf { call == CallState.CONNECTED }?.let {
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.video_failed_detail, it), style = MaterialTheme.typography.bodySmall, color = RecallColors.TextSecondary)

@@ -81,13 +81,18 @@ class VoiceEngine(private val context: Context) {
         if (t != null && ttsReady) { block(t); return }
         pendingSpeech += { ready -> val e = tts; if (ready && e != null) block(e) else onUnavailable() }
         if (t == null) {
-            tts = TextToSpeech(context) { status ->
+            // Prefer "Speech Services by Google": free, offline-capable and far more natural than many
+            // manufacturer engines. Falls back to the phone's default engine when it isn't installed.
+            val google = "com.google.android.tts"
+            val hasGoogle = runCatching { context.packageManager.getPackageInfo(google, 0) }.isSuccess
+            val onInit = TextToSpeech.OnInitListener { status ->
                 ttsReady = status == TextToSpeech.SUCCESS
                 if (!ttsReady) _state.value = VoiceState.IDLE
                 val run = pendingSpeech.toList()
                 pendingSpeech.clear()
                 run.forEach { it(ttsReady) }
             }
+            tts = if (hasGoogle) TextToSpeech(context, onInit, google) else TextToSpeech(context, onInit)
         }
     }
 
@@ -101,8 +106,8 @@ class VoiceEngine(private val context: Context) {
             t.voices.orEmpty()
                 .filter { it.locale.language == locale.language && "notInstalled" !in it.features.orEmpty() }
                 .sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }
-                    .thenBy { it.isNetworkConnectionRequired }
-                    .thenBy { it.latency })
+                    .thenBy { it.latency }
+                    .thenBy { it.isNetworkConnectionRequired })
                 .firstOrNull()
         }.getOrNull()
         if (best != null) runCatching { t.voice = best }

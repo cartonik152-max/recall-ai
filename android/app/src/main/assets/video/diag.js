@@ -30,17 +30,5 @@
     if (!reported && v.videoWidth > 0) requestAnimationFrame(draw);
     if (!reported && checks === 12) send("videoinfo", "none");
   }, 1000);
-  // Diagnostics: animation frames per 2 s (0 = the WebView isn't compositing), sizes and stream state.
-  var rafCount = 0;
-  (function tick() { rafCount++; requestAnimationFrame(tick); })();
-  setInterval(function () {
-    var s = v.srcObject, vt = 0, at = 0;
-    if (s && s.getTracks) s.getTracks().forEach(function (t) { if (t.kind === "video") vt++; else at++; });
-    var a = document.getElementById("a"), as = a && a.srcObject && a.srcObject.getTracks ? a.srcObject.getTracks().length : 0;
-    send("diag", "raf " + rafCount + " · body " + document.body.clientWidth + "x" + document.body.clientHeight +
-      " · vid " + v.videoWidth + "x" + v.videoHeight + " rs" + v.readyState + (v.paused ? " paused" : "") +
-      " · tracks v" + vt + "/a" + at + " audioEl " + as + " · " + document.visibilityState + " dpr " + (window.devicePixelRatio || 1));
-    rafCount = 0;
-  }, 2000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && v.paused) v.play().catch(function () {}); });
 })();
