@@ -65,6 +65,14 @@ jobs:
           RECALL_API_BASE_URL: ${{ vars.RECALL_API_BASE_URL }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
 
+      - name: Check names the server relies on survive R8 (release)
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1); echo "$apk"
+          unzip -o -q "$apk" 'classes*.dex' -d /tmp/rel
+          for n in HIGH_SCHOOL MIDDLE_SCHOOL MULTIPLE_CHOICE SHORT_ANSWER MEDIUM UNDER_13 LEARN EXAM; do
+            c=$(cat /tmp/rel/classes*.dex | strings -n 4 | grep -cx "$n" || true); echo "$n: $c"
+          done
+
       - name: Lint
         run: |
           ./gradlew --no-daemon :app:lintDebug && ok=1 || ok=0
