@@ -88,6 +88,13 @@ fun CoinStage(active: Int, celebrate: Int, reducedMotion: Boolean, onPick: (Int)
         if (failed) {
             FlatCoins(active, onPick)
         } else {
+            // While three.js starts, a soft glow in the picked coin's colour holds the space.
+            if (fade < 1f) {
+                Box(
+                    Modifier.fillMaxWidth(0.62f).aspectRatio(1f).alpha(1f - fade)
+                        .background(Brush.radialGradient(listOf(CoinMetals[active].glow.copy(alpha = 0.35f), CoinMetals[active].glow.copy(alpha = 0.08f), Color.Transparent)), CircleShape),
+                )
+            }
             AndroidView(
                 modifier = Modifier.fillMaxSize().alpha(fade),
                 factory = { ctx ->

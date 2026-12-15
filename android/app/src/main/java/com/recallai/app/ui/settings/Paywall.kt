@@ -243,7 +243,7 @@ private fun PlanTitle(plan: Plan, current: Plan, glow: Color, reduced: Boolean) 
         AnimatedContent(plan, transitionSpec = { riseIn(reduced) togetherWith fadeOut(tween(90)) }, label = "planName") { p ->
             Text(
                 stringResource(planName(p)).uppercase(), fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp, color = RecallColors.Text, style = MaterialTheme.typography.headlineLarge,
+                letterSpacing = (-0.5).sp, color = RecallColors.Text, fontFamily = com.recallai.app.ui.theme.Nunito,
             )
         }
         val badge = when {
