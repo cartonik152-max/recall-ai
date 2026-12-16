@@ -4,6 +4,7 @@ import { dayKey } from "../limits.ts";
 import type { TtsRequest } from "../schemas.ts";
 import type { Ctx } from "./context.ts";
 import { videoTrialActive } from "./video.ts";
+import { googleAccessToken } from "../google.ts";
 
 /** Natural Azure neural voices for the two teachers (used when no Google key is set). */
 const VOICES: Record<string, Record<string, string>> = {
@@ -35,7 +36,8 @@ export async function synthesize(ctx: Ctx, req: TtsRequest) {
   const q = QUOTAS[ctx.plan];
   const trial = !q.voice && !q.video && (await videoTrialActive(ctx));
   if (!q.voice && !q.video && !trial) throw new ApiError(403, "plan_required", "Natural voices are part of Recall Pro.");
-  if (!ctx.cfg.googleTtsKey && !ctx.cfg.azureSpeechKey) throw new ApiError(503, "not_configured", "Natural voices are not configured on this server.");
+  const google = !!(ctx.cfg.googleTtsServiceAccount || ctx.cfg.googleTtsKey);
+  if (!google && !ctx.cfg.azureSpeechKey) throw new ApiError(503, "not_configured", "Natural voices are not configured on this server.");
 
   const text = req.text.trim();
   const chars = text.length;
@@ -60,7 +62,7 @@ export async function synthesize(ctx: Ctx, req: TtsRequest) {
     await ctx.store.put(monthKey, String(usedMonth + chars), 40 * 86400);
   };
 
-  if (ctx.cfg.googleTtsKey) {
+  if (google) {
     const pcm = await googleSpeech(ctx, text, req.lang, req.persona, chars);
     await account();
     return { audio: toBase64(pcm), sampleRate: 24000, encoding: "pcm16le" };
@@ -124,10 +126,20 @@ async function googleSpeech(ctx: Ctx, text: string, lang: string, persona: strin
   const voices = GOOGLE_VOICES[lang] ?? GOOGLE_VOICES.pl!;
   const name = voices[persona] ?? Object.values(voices)[0]!;
   const languageCode = name.slice(0, 5);
+  let auth: Record<string, string>;
+  try {
+    auth = ctx.cfg.googleTtsServiceAccount
+      ? { authorization: `Bearer ${await googleAccessToken(ctx.cfg.googleTtsServiceAccount, "https://www.googleapis.com/auth/cloud-platform", ctx.fetchImpl, ctx.now())}` }
+      : { "X-Goog-Api-Key": ctx.cfg.googleTtsKey! };
+  } catch (e) {
+    console.warn(`google tts sign-in failed: ${(e as Error).message}`);
+    await ctx.quotas.refund(ctx.caller, "tts_chars", chars, "month");
+    throw new ApiError(502, "ai_unavailable", "The voice service is unavailable.");
+  }
   const call = (voice: Record<string, string>) =>
     ctx.fetchImpl("https://texttospeech.googleapis.com/v1/text:synthesize", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": ctx.cfg.googleTtsKey! },
+      headers: { "Content-Type": "application/json", ...auth },
       body: JSON.stringify({ input: { text }, voice, audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000 } }),
       signal: AbortSignal.timeout(20_000),
     });
@@ -135,13 +147,18 @@ async function googleSpeech(ctx: Ctx, text: string, lang: string, persona: strin
   try {
     res = await call({ languageCode, name });
     // If Google ever renames a voice, fall back to its default voice for the language rather than going silent.
-    if (res.status === 400) res = await call({ languageCode });
+    if (res.status === 400) {
+      const detail = await res.clone().text().catch(() => "");
+      if (!/API_KEY|api key/i.test(detail)) res = await call({ languageCode });
+    }
   } catch {
     await ctx.quotas.refund(ctx.caller, "tts_chars", chars, "month");
     throw new ApiError(504, "ai_timeout", "The voice took too long. Please try again.");
   }
   if (!res.ok) {
-    console.warn(`google tts failed: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    const hint = res.status === 401 && !ctx.cfg.googleTtsServiceAccount ? " (this project refuses API keys for Text-to-Speech: set GOOGLE_TTS_SERVICE_ACCOUNT_JSON)" : "";
+    console.warn(`google tts failed: HTTP ${res.status}${hint} ${detail}`);
     await ctx.quotas.refund(ctx.caller, "tts_chars", chars, "month");
     throw new ApiError(502, "ai_unavailable", `The voice service is unavailable (${res.status}).`);
   }

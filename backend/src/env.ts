@@ -18,8 +18,10 @@ export interface Env {
   AZURE_SPEECH_KEY?: string;
   /** Azure Speech region, e.g. "westeurope". */
   AZURE_SPEECH_REGION?: string;
-  /** Secret. Google Cloud API key restricted to the Text-to-Speech API. Preferred over Azure when set (Chirp 3: HD voices). */
+  /** Secret. Google Cloud API key restricted to the Text-to-Speech API. Some projects refuse API keys for this API; then use the service account below. */
   GOOGLE_API_KEY?: string;
+  /** Secret. Service-account key JSON (from the same Google Cloud project) for Text-to-Speech. Preferred over GOOGLE_API_KEY and Azure. */
+  GOOGLE_TTS_SERVICE_ACCOUNT_JSON?: string;
   /** Most characters spoken per calendar month across all users. Default 900000 keeps Google's Chirp 3: HD inside its free monthly allowance. */
   TTS_MONTHLY_CHAR_BUDGET?: string;
   /** Most characters spoken by the natural voice per day across all users (cost guard). Default 60000. */
@@ -72,6 +74,7 @@ export interface Config {
   azureSpeechRegion: string;
   ttsDailyCharBudget: number;
   googleTtsKey: string | null;
+  googleTtsServiceAccount: string | null;
   ttsMonthlyCharBudget: number;
   simliKey: string | null;
   simliBaseUrl: string;
@@ -127,6 +130,7 @@ export function loadConfig(env: Env): Config {
     azureSpeechRegion: (env.AZURE_SPEECH_REGION || "westeurope").replace(/[^a-z0-9]/gi, ""),
     ttsDailyCharBudget: Math.max(0, Math.floor(Number(env.TTS_DAILY_CHAR_BUDGET ?? "60000"))) || 0,
     googleTtsKey: env.GOOGLE_API_KEY || null,
+    googleTtsServiceAccount: env.GOOGLE_TTS_SERVICE_ACCOUNT_JSON || null,
     ttsMonthlyCharBudget: Math.max(0, Math.floor(Number(env.TTS_MONTHLY_CHAR_BUDGET ?? "900000"))) || 0,
     simliKey: env.SIMLI_API_KEY || null,
     simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",

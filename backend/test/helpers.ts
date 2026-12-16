@@ -50,6 +50,10 @@ export function fakeUpstream(handlers: Record<string, Handler | unknown[]>) {
       wav.set(pcm, 44);
       return new Response(JSON.stringify({ audioContent: btoa(String.fromCharCode(...wav)) }));
     }
+    if (url === "https://oauth2.googleapis.com/token") {
+      calls.push({ url, headers, body: undefined });
+      return new Response(JSON.stringify({ access_token: "ya29.test", expires_in: 3600 }));
+    }
     calls.push({ url, headers, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     if (url.endsWith("/compose/token")) return new Response(JSON.stringify({ session_token: "tok_123", warnings: [] }));
     if (url.endsWith("/compose/ice")) return new Response(JSON.stringify([{ urls: ["turn:example"] }]));

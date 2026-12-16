@@ -370,6 +370,22 @@ test("tts: Google Chirp 3 HD preferred when GOOGLE_API_KEY is set; WAV header st
   assert.equal(over.status, 503);
 });
 
+test("tts: Google service account signs in with a JWT and sends a Bearer token, never the private key", async () => {
+  const pair = (await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
+  const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----\n`;
+  const sa = JSON.stringify({ client_email: "tts@recall.iam.gserviceaccount.com", private_key: pem });
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, GOOGLE_TTS_SERVICE_ACCOUNT_JSON: sa, GOOGLE_API_KEY: "g_key", DEV_PLAN_OVERRIDE: "ULTRA" };
+  const ok = await handle(req("/v1/tts", { text: "Dzień dobry", lang: "pl" }), env, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(ok.status, 200);
+  assert.ok(up.calls.some((c) => c.url === "https://oauth2.googleapis.com/token"));
+  const call = up.calls.find((c) => c.url.includes("texttospeech.googleapis.com"))!;
+  assert.equal(call.headers!["authorization"], "Bearer ya29.test");
+  assert.equal(call.headers!["x-goog-api-key"], undefined);
+  assert.ok(!JSON.stringify(await ok.json()).includes("PRIVATE"));
+});
+
 test("tts: monthly per-user cap and daily global budget protect costs", async () => {
   const up = fakeUpstream({});
   const store = new MemoryStore();
