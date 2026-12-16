@@ -348,6 +348,28 @@ test("tts: Azure voice for Pro/Ultra, key stays server-side, free plan 403, no k
   assert.equal(nokey.status, 503);
 });
 
+test("tts: Google Chirp 3 HD preferred when GOOGLE_API_KEY is set; WAV header stripped; monthly global ceiling", async () => {
+  const up = fakeUpstream({});
+  const env = { ...baseEnv, GOOGLE_API_KEY: "g_secret", AZURE_SPEECH_KEY: "az", DEV_PLAN_OVERRIDE: "PRO" };
+  const ok = await handle(req("/v1/tts", { text: "Cześć, jestem Anna.", lang: "pl", persona: "anna" }), env, { store: new MemoryStore(), fetchImpl: up.fetchImpl });
+  assert.equal(ok.status, 200);
+  const body = (await ok.json()) as { audio: string; sampleRate: number; encoding: string };
+  assert.equal(body.audio, "AAAQACAA");
+  assert.equal(body.sampleRate, 24000);
+  assert.ok(!JSON.stringify(body).includes("g_secret"));
+  const call = up.calls.find((c) => c.url.includes("texttospeech.googleapis.com"))!;
+  assert.equal(call.headers!["x-goog-api-key"], "g_secret");
+  assert.ok(!call.url.includes("g_secret"), "key goes in a header, not the URL");
+  assert.equal((call.body as { voice: { name: string } }).voice.name, "pl-PL-Chirp3-HD-Kore");
+  assert.ok(!up.calls.some((c) => c.url.includes("microsoft")));
+  // Monthly ceiling across all users keeps usage inside the free allowance.
+  const tight = { ...env, TTS_MONTHLY_CHAR_BUDGET: "30" };
+  const s = new MemoryStore();
+  assert.equal((await handle(req("/v1/tts", { text: "a".repeat(20), lang: "pl" }), tight, { store: s, fetchImpl: up.fetchImpl })).status, 200);
+  const over = await handle(req("/v1/tts", { text: "a".repeat(20), lang: "pl" }), tight, { store: s, fetchImpl: up.fetchImpl });
+  assert.equal(over.status, 503);
+});
+
 test("tts: monthly per-user cap and daily global budget protect costs", async () => {
   const up = fakeUpstream({});
   const store = new MemoryStore();

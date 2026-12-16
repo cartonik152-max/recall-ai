@@ -36,6 +36,20 @@ export function fakeUpstream(handlers: Record<string, Handler | unknown[]>) {
       calls.push({ url, headers, body: undefined });
       return new Response(new Uint8Array([0, 0, 16, 0, 32, 0]), { status: 200 });
     }
+    if (url.startsWith("https://texttospeech.googleapis.com/")) {
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      calls.push({ url, headers, body });
+      // A real LINEAR16 reply: 44-byte WAV header + PCM samples.
+      const pcm = [0, 0, 16, 0, 32, 0];
+      const wav = new Uint8Array(44 + pcm.length);
+      wav.set([..."RIFF"].map((c) => c.charCodeAt(0)), 0);
+      wav.set([..."WAVEfmt "].map((c) => c.charCodeAt(0)), 8);
+      wav.set([16, 0, 0, 0], 16);
+      wav.set([..."data"].map((c) => c.charCodeAt(0)), 36);
+      wav.set([pcm.length, 0, 0, 0], 40);
+      wav.set(pcm, 44);
+      return new Response(JSON.stringify({ audioContent: btoa(String.fromCharCode(...wav)) }));
+    }
     calls.push({ url, headers, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     if (url.endsWith("/compose/token")) return new Response(JSON.stringify({ session_token: "tok_123", warnings: [] }));
     if (url.endsWith("/compose/ice")) return new Response(JSON.stringify([{ urls: ["turn:example"] }]));

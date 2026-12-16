@@ -18,6 +18,10 @@ export interface Env {
   AZURE_SPEECH_KEY?: string;
   /** Azure Speech region, e.g. "westeurope". */
   AZURE_SPEECH_REGION?: string;
+  /** Secret. Google Cloud API key restricted to the Text-to-Speech API. Preferred over Azure when set (Chirp 3: HD voices). */
+  GOOGLE_API_KEY?: string;
+  /** Most characters spoken per calendar month across all users. Default 900000 keeps Google's Chirp 3: HD inside its free monthly allowance. */
+  TTS_MONTHLY_CHAR_BUDGET?: string;
   /** Most characters spoken by the natural voice per day across all users (cost guard). Default 60000. */
   TTS_DAILY_CHAR_BUDGET?: string;
 
@@ -67,6 +71,8 @@ export interface Config {
   azureSpeechKey: string | null;
   azureSpeechRegion: string;
   ttsDailyCharBudget: number;
+  googleTtsKey: string | null;
+  ttsMonthlyCharBudget: number;
   simliKey: string | null;
   simliBaseUrl: string;
   simliFaces: Record<string, string>;
@@ -120,6 +126,8 @@ export function loadConfig(env: Env): Config {
     azureSpeechKey: env.AZURE_SPEECH_KEY || null,
     azureSpeechRegion: (env.AZURE_SPEECH_REGION || "westeurope").replace(/[^a-z0-9]/gi, ""),
     ttsDailyCharBudget: Math.max(0, Math.floor(Number(env.TTS_DAILY_CHAR_BUDGET ?? "60000"))) || 0,
+    googleTtsKey: env.GOOGLE_API_KEY || null,
+    ttsMonthlyCharBudget: Math.max(0, Math.floor(Number(env.TTS_MONTHLY_CHAR_BUDGET ?? "900000"))) || 0,
     simliKey: env.SIMLI_API_KEY || null,
     simliBaseUrl: env.SIMLI_BASE_URL || "https://api.simli.ai",
     simliFaces: faces,

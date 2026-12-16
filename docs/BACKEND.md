@@ -33,7 +33,9 @@ Optional header `x-purchase-token` carries the Google Play subscription token; t
 | `DAILY_BUDGET_USD` | no | Global daily spend ceiling (default 5). AI pauses with a friendly message when reached. |
 | `SIMLI_API_KEY` | yes | Simli key (Ultra video) |
 | `SIMLI_FACES` | yes | `stem:<Anna faceId>,humanities:<Sarah faceId>,default:<Anna faceId>` |
-| `AZURE_SPEECH_KEY` | no (secret) | Natural teacher voices (Azure Speech, prebuilt neural voices) for Pro/Ultra and the free video lesson. Without it the app uses the phone's voice. Caps: Pro 60k / Ultra 150k characters per user per month, plus `TTS_DAILY_CHAR_BUDGET` (default 60000) across everyone per day. Use the paid S0 tier before selling (F0 output isn't for commercial use). |
+| `GOOGLE_API_KEY` | no (secret) | Preferred natural teacher voices: Google Cloud Text-to-Speech, Chirp 3: HD (`pl-PL-Chirp3-HD-Kore` / `-Leda`). Restrict the key to the Cloud Text-to-Speech API. Billing must be enabled on the Google Cloud project; Google includes a free monthly allowance and `TTS_MONTHLY_CHAR_BUDGET` keeps the whole app under it by default. |
+| `TTS_MONTHLY_CHAR_BUDGET` | no (var) | Characters spoken per calendar month across all users. Default 900000 (just under Google's free Chirp 3: HD allowance at the time of writing; check the pricing page). Past it the app uses the phone's voice until next month. |
+| `AZURE_SPEECH_KEY` | no (secret) | Fallback natural voices when no Google key is set (Azure Speech, prebuilt neural voices) for Pro/Ultra and the free video lesson. Without it the app uses the phone's voice. Caps: Pro 60k / Ultra 150k characters per user per month, plus `TTS_DAILY_CHAR_BUDGET` (default 60000) across everyone per day. Use the paid S0 tier before selling (F0 output isn't for commercial use). |
 | `AZURE_SPEECH_REGION` | no (var) | `westeurope` (in wrangler.toml). |
 | `GEMINI_API_KEY` | **never** | Gemini API terms forbid apps likely used by under-18s; removed. |
 | `TESTER_IDS` | no (secret) | Comma-separated app IDs (Settings → bottom, tap to copy), account e-mails or Firebase account IDs that get Ultra free for testing. The daily AI budget still applies. |
